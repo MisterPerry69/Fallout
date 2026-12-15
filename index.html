@@ -69,6 +69,7 @@
     letter-spacing:.05em; text-transform:uppercase; cursor:pointer; display:block; margin:0 auto 8px; }
   .pill[aria-pressed="true"] { background:var(--giallo); }
   .pill:disabled { cursor:default; }
+  .pill[aria-pressed="true"]:disabled { opacity:1; }
   .contatore { position:sticky; top:0; z-index:2; background:var(--ink); color:#fff; padding:8px 12px; margin:10px 0;
     font:600 1.1rem 'Barlow Condensed', sans-serif; letter-spacing:.05em; border-radius:var(--r); text-transform:uppercase; }
   .contatore b { color:var(--giallo); }
@@ -129,15 +130,16 @@
   .ritratto img { width:100%; height:100%; max-height:260px; object-fit:contain; }
   .ritratto small { font:1.1rem Yellowtail, cursive; color:var(--blu2); }
   .sep { color:var(--grigio); margin:0 .2em; }
-  .mini { display:flex; align-items:center; gap:8px; }
-  .mini img { height:44px; }
+  .mini { display:grid; grid-template-columns:96px 1fr; align-items:center; gap:8px; width:100%; }
+  .mini img { height:88px; width:100%; object-fit:contain; }
+  .mini h3 { text-align:center; margin:0; }
   .velo { position:fixed; inset:0; background:rgba(30,30,28,.6); z-index:10; display:flex; align-items:center; justify-content:center; padding:16px; }
   .modale { background:var(--carta); border:2px solid var(--ink); border-radius:var(--r); padding:14px; max-width:620px; width:100%; max-height:85vh; overflow:auto; }
   .modale .griglia { grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:8px; }
   .modale .carta { padding:6px; align-items:center; text-align:center; font:600 .9rem/1.15 'Barlow Condensed', sans-serif; text-transform:uppercase; }
   .modale .carta img { height:64px; width:100%; object-fit:contain; }
   .statistica { grid-column:span 6; display:grid; grid-template-columns:110px 1fr; gap:4px 14px; align-items:center; }
-  .statistica .val { grid-row:span 2; }
+  .statistica .val { grid-row:span 2; align-self:stretch; display:flex; align-items:center; justify-content:center; text-align:center; }
   .statistica p { margin:0; font-size:.95rem; }
 </style>
 </head>
@@ -346,6 +348,7 @@ const ORIGINI = {
     domande: ['Per quale famiglia lavoravi, e che fine ha fatto?', 'Quale ordine della tua programmazione non riesci a ignorare?', 'Che voce hai, e come parli?'] },
 }
 
+const SOLO_UOMO = ['barba', 'baffi']
 // Descrizione: paletti per il ritratto. [chiave, etichetta, opzioni, più di una?]
 const ASPETTO = {
   umano: [['genere', 'Genere', ['uomo', 'donna']], ['eta', 'Età', ['giovane', 'adulto', 'maturo', 'anziano']],
@@ -540,7 +543,8 @@ const AZIONI = {
   tiraNinnolo: () => { S.ninnolo = NINNOLI[Math.floor(Math.random() * 20)] },
   aspetto: (v) => { const [k, x] = v.split('|'); const g = gruppo(k)
     if (g[3]) { const a = S.aspetto[k] ?? []; S.aspetto[k] = a.includes(x) ? a.filter((y) => y !== x) : [...a, x] }
-    else { S.aspetto[k] = S.aspetto[k] === x ? '' : x; S.altro[k] = '' } },
+    else { S.aspetto[k] = S.aspetto[k] === x ? '' : x; S.altro[k] = '' }
+    if (S.aspetto.genere === 'donna' && S.aspetto.viso) S.aspetto.viso = S.aspetto.viso.filter((y) => !SOLO_UOMO.includes(y)) },
   ricomincia: () => { if (confirm('Cancellare tutto e ricominciare da capo?')) { S = nuovo() } },
   invia: () => invia(),
   scarica: () => scarica(),
@@ -602,11 +606,11 @@ function passoAbilita() {
         `<button class="carta" data-azione="tagOrigine" data-v="${esc(a)}" aria-pressed="${S.tagOrigine === a}"><img src="img/abilita/${img}.webp" alt="">${esc(a)}</button>`).join('')}</div>
       <p><button class="bottone sec piccolo" data-azione="modale" data-v="">Chiudi</button></p></div></div>` : ''}
     <div class="contatore ${p === 0 && S.tag.length === quanteTag() ? 'ok' : ''}">Tag: <b>${S.tag.length}/${quanteTag()}</b> · Punti: <b>${p}</b></div>
-    <div class="griglia">${ABILITA.map(([a, l, d, img]) => { const g = grado(a), fisso = a === to, on = S.tag.includes(a) || fisso
+    <div class="griglia">${[...ABILITA].sort((x, y) => (y[0] === to) - (x[0] === to)).map(([a, l, d, img]) => { const g = grado(a), fisso = a === to, on = S.tag.includes(a) || fisso
       return `<div class="carta ${on ? 'on' : ''}">
         <img class="img" src="img/abilita/${img}.webp" alt="" loading="lazy"><h3>${esc(a)}</h3><span class="sigla">${SIGLA[l]} · bersaglio ${fin[l] + g}</span>
         <small>${esc(d)}</small>
-        <div class="fondo"><button class="pill" data-azione="tag" data-v="${esc(a)}" aria-pressed="${on}" ${fisso || (!on && S.tag.length >= quanteTag()) ? 'disabled' : ''}>★ Tag</button>
+        <div class="fondo"><button class="pill" data-azione="tag" data-v="${esc(a)}" aria-pressed="${on}" ${fisso || (!on && S.tag.length >= quanteTag()) ? 'disabled' : ''}>${fisso ? '★ Tag d\'origine' : '★ Tag'}</button>
         <div class="ctrl"><button class="tondo" data-azione="ameno" data-v="${esc(a)}" aria-label="Togli un punto a ${esc(a)}" ${(S.punti[a] ?? 0) === 0 ? 'disabled' : ''}>−</button>
         <span class="num">${g}</span><button class="tondo" data-azione="apiu" data-v="${esc(a)}" aria-label="Aggiungi un punto a ${esc(a)}" ${g >= 3 || p <= 0 ? 'disabled' : ''}>+</button></div></div></div>` }).join('')}</div>`
 }
@@ -676,7 +680,7 @@ function passoPersonaggio() {
     <h2>Descrizione</h2>
     ${ASPETTO[O().tipo].map(([k, l, opz, multi]) => { const v = S.aspetto[k]
       return `<label>${esc(l)}</label><div class="scelte" data-gruppo="${k}">${opz.map((x) =>
-        `<button data-azione="aspetto" data-v="${k}|${esc(x)}" aria-pressed="${multi ? (v ?? []).includes(x) : v === x}">${esc(x)}</button>`).join('')}
+        `<button data-azione="aspetto" data-v="${k}|${esc(x)}" aria-pressed="${multi ? (v ?? []).includes(x) : v === x}">${esc(x)}</button>`).filter((b, i) => !(S.aspetto.genere === 'donna' && SOLO_UOMO.includes(opz[i]))).join('')}
         <input type="text" data-campo="altro.${k}" data-parole="3" maxlength="40" placeholder="altro" aria-label="${esc(l)}: altro" value="${esc(S.altro[k])}"></div>` }).join('')}
     <label for="segni">Segni particolari</label><input type="text" id="segni" data-campo="segni" value="${esc(S.segni)}" maxlength="80">
     <h2>Background</h2>
@@ -728,11 +732,21 @@ function scarica() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(fileJson()); a.download = nomeFile(); a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 5000)
 }
+// Invio diretto via FormSubmit (la pagina è statica, non ha un server suo). Se fallisce, scarica il file.
+// Dopo l'attivazione, FormSubmit manda un indirizzo segreto da mettere qui al posto della mail.
+const DESTINATARIO = 'aledalcortivo@gmail.com'
 async function invia() {
-  const file = fileJson()
-  if (navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: `Personaggio: ${S.nome}`, text: `Il mio personaggio per Notte nella Zona: ${S.nome}` }) } catch { /* annullato */ }
-  } else { scarica(); alert('File scaricato: mandalo al master.') }
+  const b = document.querySelector('[data-azione=invia]'); b.disabled = true; b.textContent = 'Invio in corso…'
+  try {
+    const r = await fetch(`https://formsubmit.co/ajax/${DESTINATARIO}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ _subject: `Personaggio: ${S.nome}`, _template: 'box', giocatore: S.giocatore, nome: S.nome, file: nomeFile(), personaggio: JSON.stringify(personaggio(), null, 1) }) })
+    const j = await r.json().catch(() => ({}))
+    if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status)
+    alert('Personaggio inviato al master!')
+  } catch {
+    scarica(); alert('Invio non riuscito: ho scaricato il file del personaggio, mandalo al master.')
+  }
+  b.disabled = false; b.textContent = 'Invia al master'
 }
 
 // ── 8. Riepilogo, nello stile della scheda ───────────────────────────
