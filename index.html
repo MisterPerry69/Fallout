@@ -2,245 +2,788 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Master</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notte nella Zona · Crea il tuo personaggio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,800&family=Barlow+Condensed:wght@500;600;700&family=Literata:ital,wght@0,400;0,600;1,400&family=Yellowtail&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#0b0f0a; --pane:#121a11; --line:#24331f; --fg:#c8f5b0; --dim:#7c9a6c; --acc:#f2c14e; --bad:#ff6b5a; }
+  :root { --ink:#1E1E1C; --carta:#F2F0EC; --carta2:#E4E3DD; --grigio:#6B6962; --blu:#2F86B5; --blu2:#1F5F82; --giallo:#F2B01E;
+    --verde:#3E8E55; --rosso:#D2472F; --chiaro:#D3E7F2; --r:8px; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace; }
-  header { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-bottom:1px solid var(--line); }
-  header b { color:var(--acc); letter-spacing:.08em; }
-  main { padding:14px 16px 40px; max-width:900px; margin:0 auto; }
-  section { background:var(--pane); border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:12px; }
-  h2 { margin:0 0 8px; font-size:13px; color:var(--dim); text-transform:none; font-weight:600; }
-  button { font:inherit; color:var(--bg); background:var(--fg); border:0; border-radius:6px; padding:10px 14px; min-height:44px; cursor:pointer; }
-  button.sec { background:transparent; color:var(--fg); border:1px solid var(--line); }
-  button.dado[aria-pressed="true"] { background:var(--fg); color:var(--bg); }
-  input, textarea { font:inherit; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px; }
-  .riga { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  .special { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; text-align:center; }
-  .special div { border:1px solid var(--line); border-radius:6px; padding:4px 0; }
-  .special small { display:block; color:var(--dim); font-size:12px; }
-  .barra { height:12px; background:var(--bg); border:1px solid var(--line); border-radius:6px; overflow:hidden; flex:1; min-width:120px; }
-  .barra i { display:block; height:100%; background:var(--fg); }
-  .log p { margin:0 0 8px; }
-  .log .v { color:var(--acc); }
-  .log .giocatori, .log .tiro, .log .correzione { color:var(--dim); }
-  .log .dm { color:#8fc7ff; }
-  .log .dm .v { color:#8fc7ff; }
-  .tiro-attesa { border-color:var(--acc); }
-  .tiro-attesa input { width:4.5em; text-align:center; }
-  #pensa { color:var(--acc); visibility:hidden; }
-  #pensa.on { visibility:visible; }
-  #errore { color:var(--bad); min-height:1.2em; }
-  #ptt { width:100%; min-height:42vh; font-size:28px; border-radius:16px; background:var(--pane); color:var(--fg); border:2px solid var(--fg); user-select:none; touch-action:none; }
-  #ptt.rec { background:var(--bad); color:var(--bg); border-color:var(--bad); }
-  body.tavolo { font-size:24px; }
-  body.tavolo .log { max-height:none; }
-  .scelta button { margin:6px 6px 0 0; }
+  body { margin:0; background:var(--carta); color:var(--ink); font:17px/1.5 Literata, Georgia, serif; }
+  header { background:var(--ink); color:#fff; padding:16px 16px 12px; }
+  header .marchio { display:block; font:800 italic 1.9rem/1 Archivo, sans-serif; }
+  header .script { display:block; font:1.7rem/1.2 Yellowtail, cursive; color:var(--giallo); margin-top:2px; }
+  nav { display:flex; gap:4px; padding:8px 12px; background:var(--carta2); overflow-x:auto; border-bottom:2px solid var(--ink); }
+  nav button { flex:0 0 auto; background:none; border:0; color:var(--grigio); font:600 .95rem 'Barlow Condensed', sans-serif;
+    letter-spacing:.05em; text-transform:uppercase; padding:4px 8px; cursor:pointer; border-radius:4px; }
+  nav button[aria-current="step"] { color:#fff; background:var(--blu); }
+  nav button:disabled { opacity:.35; cursor:default; }
+  main { max-width:820px; margin:0 auto; padding:18px 16px 120px; }
+  h1, h2, h3 { margin:0 0 .4em; line-height:1.1; }
+  h1 { display:inline-block; font:800 italic 1.7rem/1.2 Archivo, sans-serif; text-transform:uppercase; color:#fff; background:var(--blu);
+    padding:6px 40px 6px 14px; margin:0 0 14px -16px; clip-path:polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%); }
+  h2 { font:600 1.35rem 'Barlow Condensed', sans-serif; text-transform:uppercase; letter-spacing:.03em; border-top:1px solid var(--ink);
+    border-bottom:1px solid var(--ink); padding:4px 0; margin:1.4em 0 .6em; }
+  h3 { font:700 1.15rem 'Barlow Condensed', sans-serif; text-transform:uppercase; letter-spacing:.03em; }
+  p { margin:.4em 0 .8em; }
+  .griglia { display:grid; grid-template-columns:repeat(auto-fill, minmax(155px, 1fr)); gap:12px; }
+  .carta { background:#fff; border:2px solid var(--ink); border-radius:var(--r); padding:10px; text-align:left; font:inherit; color:inherit;
+    display:flex; flex-direction:column; gap:4px; width:100%; position:relative; }
+  button.carta { cursor:pointer; }
+  .carta.on, .carta[aria-pressed="true"] { outline:4px solid var(--giallo); background:#FFF9E8; }
+  .carta[aria-disabled="true"] { opacity:.45; cursor:not-allowed; }
+  .carta .img { height:110px; width:100%; object-fit:contain; margin-bottom:4px; }
+  .carta h3 { min-height:2.2em; display:flex; align-items:flex-end; margin:0; }
+  .carta small { color:var(--grigio); font-size:.85rem; line-height:1.35; }
+  .carta .fondo { margin-top:auto; padding-top:8px; }
+  .sigla { font:600 .9rem 'Barlow Condensed', sans-serif; color:var(--grigio); letter-spacing:.06em; }
+  .req { font:600 .9rem 'Barlow Condensed', sans-serif; letter-spacing:.06em; color:var(--blu2); }
+  .req.no { color:var(--rosso); }
+  .origini .carta .img { height:230px; object-fit:contain; }
+  .origini .carta h3 { min-height:0; }
+  .figura { display:block; width:100%; max-height:460px; object-fit:contain; margin:0 0 10px; }
+  @media (min-width:700px) { .figura { float:right; width:42%; max-height:none; margin:0 0 10px 16px; } }
+  .quadri { list-style:none; padding:0; margin:.4em 0; }
+  .quadri li { position:relative; padding-left:20px; margin:4px 0; }
+  .quadri li::before { content:''; position:absolute; left:0; top:.45em; width:10px; height:10px; background:var(--blu); }
+  .tratto { background:var(--chiaro); border:2px solid var(--blu); border-radius:var(--r); padding:10px 14px; margin:14px 0; clear:both; }
+  .tratto h3 { font:1.6rem Yellowtail, cursive; text-transform:none; color:var(--blu2); letter-spacing:0; }
+  blockquote { margin:10px 0; padding:2px 0 2px 12px; border-left:3px solid var(--blu); font-style:italic; }
+  blockquote small { display:block; font-style:normal; color:var(--grigio); }
+  .torna { background:none; border:0; font:600 1rem 'Barlow Condensed', sans-serif; letter-spacing:.05em; text-transform:uppercase;
+    color:var(--blu2); padding:0; margin:0 0 10px; cursor:pointer; }
+  .bottone { background:var(--blu); color:#fff; border:2px solid var(--ink); border-radius:var(--r); padding:10px 18px;
+    font:700 1.1rem 'Barlow Condensed', sans-serif; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; }
+  .bottone.sec { background:#fff; color:var(--ink); }
+  .bottone.giallo { background:var(--giallo); color:var(--ink); }
+  .bottone.largo { display:block; width:100%; margin:16px 0; }
+  .bottone:disabled { opacity:.4; cursor:default; }
+  .bottone.piccolo { padding:4px 12px; font-size:.95rem; }
+  .tondo { width:36px; height:36px; border-radius:50%; border:2px solid var(--ink); background:#fff; font:700 1.2rem 'Barlow Condensed', sans-serif; cursor:pointer; flex:0 0 auto; }
+  .tondo:disabled { opacity:.3; cursor:default; }
+  .ctrl { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  .num { font:700 1.6rem 'Barlow Condensed', sans-serif; min-width:2ch; text-align:center; }
+  .pill { border:2px solid var(--ink); background:#fff; border-radius:20px; padding:2px 12px; font:600 .95rem 'Barlow Condensed', sans-serif;
+    letter-spacing:.05em; text-transform:uppercase; cursor:pointer; display:block; margin:0 auto 8px; }
+  .pill[aria-pressed="true"] { background:var(--giallo); }
+  .pill:disabled { cursor:default; }
+  .pill[aria-pressed="true"]:disabled { opacity:1; }
+  .contatore { position:sticky; top:0; z-index:2; background:var(--ink); color:#fff; padding:8px 12px; margin:10px 0;
+    font:600 1.1rem 'Barlow Condensed', sans-serif; letter-spacing:.05em; border-radius:var(--r); text-transform:uppercase; }
+  .contatore b { color:var(--giallo); }
+  .contatore.ok b { color:#7BD88F; }
+  .sp { display:flex; align-items:center; gap:12px; background:#fff; border:2px solid var(--ink); border-radius:var(--r); padding:8px 10px; margin:8px 0; }
+  .lettera { font:800 italic 2rem/1 Archivo, sans-serif; color:var(--giallo); width:1.3ch; text-align:center; }
+  .sp .nome { flex:1; }
+  .sp .nome b { font:700 1.2rem 'Barlow Condensed', sans-serif; letter-spacing:.06em; }
+  .sp .nome small { display:block; color:var(--grigio); font-size:.85rem; }
+  label { display:block; margin:12px 0 4px; font:600 1rem 'Barlow Condensed', sans-serif; text-transform:uppercase; letter-spacing:.05em; }
+  input[type=text], select, textarea { width:100%; font:inherit; padding:8px 10px; border:2px solid var(--ink); border-radius:var(--r); background:#fff; color:inherit; }
+  textarea { min-height:70px; }
+  .due { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .scelte { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .scelte button { border:2px solid var(--ink); background:#fff; padding:4px 12px; border-radius:20px; font:inherit; font-size:.95rem; cursor:pointer; }
+  .scelte button[aria-pressed="true"] { background:var(--giallo); }
+  .scelte input[type=text] { width:9.5em; padding:4px 10px; border-radius:20px; font-size:.95rem; }
+  .pulsanti { position:fixed; left:0; right:0; bottom:0; background:var(--carta); border-top:2px solid var(--ink);
+    display:flex; gap:10px; justify-content:space-between; align-items:center; padding:10px 16px; }
+  .pulsanti .errore { color:var(--rosso); font-size:.9rem; flex:1; text-align:center; }
+  /* Equipaggiamento */
+  .aperta { cursor:default; }
+  .aperta .testa { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  table { border-collapse:collapse; width:100%; }
+  td, th { padding:6px 4px; border-bottom:1px solid var(--carta2); text-align:left; vertical-align:middle; }
+  tr:last-child td { border-bottom:0; }
+  th { font:600 .85rem 'Barlow Condensed', sans-serif; text-transform:uppercase; letter-spacing:.05em; color:var(--grigio); }
+  td.destra { text-align:right; color:var(--blu2); white-space:nowrap; font-weight:600; }
+  td.abil { font:600 .9rem 'Barlow Condensed', sans-serif; color:var(--grigio); text-transform:uppercase; letter-spacing:.04em; width:7.5em; }
+  td select { padding:4px 8px; width:100%; }
+  .box { background:#fff; border:2px solid var(--ink); border-radius:var(--r); padding:10px 12px; margin:12px 0; }
+  .riga { display:flex; gap:8px; align-items:center; }
+  /* Scheda: statistiche e riepilogo */
+  .scheda { display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; }
+  .campo { background:#fff; border:2px solid var(--ink); border-radius:var(--r); padding:4px 10px 8px; min-width:0; }
+  .campo .et { font:600 .85rem 'Barlow Condensed', sans-serif; color:var(--grigio); text-transform:uppercase; letter-spacing:.05em; display:block; }
+  .campo .val { font:700 1.7rem/1.1 'Barlow Condensed', sans-serif; display:block; }
+  .campo .val.testo { font:400 1rem/1.4 Literata, serif; }
+  .campo small { color:var(--grigio); font-size:.8rem; }
+  .s2 { grid-column:span 2; } .s3, .n { grid-column:span 3; } .s6 { grid-column:span 6; }
+  @media (max-width:560px) { .s2 { grid-column:span 3; } .s3 { grid-column:span 6; } }
+  .special7 { display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; margin:8px 0; }
+  .special7 div { background:#fff; border:2px solid var(--ink); border-radius:var(--r); text-align:center; padding:2px 0 4px; }
+  .special7 .lettera { display:block; width:auto; font-size:1.2rem; text-align:left; padding-left:6px; }
+  .special7 b { font:700 1.6rem/1 'Barlow Condensed', sans-serif; display:block; }
+  .special7 small { font:600 .75rem 'Barlow Condensed', sans-serif; color:var(--grigio); letter-spacing:.05em; }
+  .tab-abil th { background:var(--ink); color:#fff; padding:6px; }
+  .tab-abil tr:nth-child(even) td { background:#F2F0EC; }
+  .tab-abil td { padding:4px 6px; }
+  .colonne { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px; align-items:start; }
+  @media (max-width:640px) { .colonne { grid-template-columns:1fr; } }
+  .colonne > div { display:flex; flex-direction:column; gap:8px; }
+  .titolo { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .titolo .giocatore { font:600 1.1rem 'Barlow Condensed', sans-serif; text-transform:uppercase; letter-spacing:.05em; color:var(--grigio); text-align:right; margin-bottom:14px; }
+  .intestazione { display:grid; grid-template-columns:1fr 38%; gap:8px; }
+  .intestazione > div:first-child { display:flex; flex-direction:column; gap:8px; }
+  .ritratto { background:#fff; border:2px solid var(--ink); border-radius:var(--r); padding:6px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ritratto img { width:100%; height:100%; max-height:260px; object-fit:contain; }
+  .ritratto small { font:1.1rem Yellowtail, cursive; color:var(--blu2); }
+  .sep { color:var(--grigio); margin:0 .2em; }
+  .mini { display:grid; grid-template-columns:96px 1fr; align-items:center; gap:8px; width:100%; }
+  .mini img { height:88px; width:100%; object-fit:contain; }
+  .mini h3 { text-align:center; margin:0; }
+  .velo { position:fixed; inset:0; background:rgba(30,30,28,.6); z-index:10; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .modale { background:var(--carta); border:2px solid var(--ink); border-radius:var(--r); padding:14px; max-width:620px; width:100%; max-height:85vh; overflow:auto; }
+  .modale .griglia { grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:8px; }
+  .modale .carta { padding:6px; align-items:center; text-align:center; font:600 .9rem/1.15 'Barlow Condensed', sans-serif; text-transform:uppercase; }
+  .modale .carta img { height:64px; width:100%; object-fit:contain; }
+  .statistica { grid-column:span 6; display:grid; grid-template-columns:110px 1fr; gap:4px 14px; align-items:center; }
+  .statistica .val { grid-row:span 2; align-self:stretch; display:flex; align-items:center; justify-content:center; text-align:center; }
+  .statistica p { margin:0; font-size:.95rem; }
 </style>
 </head>
 <body>
-<header><b id="titolo">MASTER</b><span id="pensa">il master pensa…</span></header>
+<header><span class="marchio">NOTTE NELLA ZONA</span><span class="script">crea il tuo personaggio</span></header>
+<nav id="nav" aria-label="Passi"></nav>
 <main id="app"></main>
+<div class="pulsanti"><button class="bottone sec" id="indietro">Indietro</button><span class="errore" id="errore" role="status"></span><button class="bottone" id="avanti">Avanti</button></div>
 <script>
-const vista = location.pathname.slice(1) || 'companion'
-document.body.className = vista
-let stato = null, log = [], trascrizione = ''
-const el = (s) => document.querySelector(s)
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]))
-const mio = () => localStorage.getItem('pg')
+'use strict'
+// ── Dati del manuale dei giocatori ───────────────────────────────────
+const LETTERE = ['F', 'P', 'E', 'C', 'I', 'A', 'L'] // chiavi interne, le stesse dell'hub
+const INIZIALE = { F: 'S', P: 'P', E: 'E', C: 'C', I: 'I', A: 'A', L: 'L' }
+const SIGLA = { F: 'STR', P: 'PER', E: 'END', C: 'CHA', I: 'INT', A: 'AGI', L: 'LCK' }
+const NOMI_SPECIAL = { F: 'Forza', P: 'Percezione', E: 'Resistenza', C: 'Carisma', I: 'Intelligenza', A: 'Agilità', L: 'Fortuna' }
+const USO_SPECIAL = { F: 'colpire in mischia, sollevare, sfondare', P: 'notare, mirare, armi a energia', E: 'fatica, veleni, armi pesanti, PF',
+  C: 'convincere, mentire, contrattare', I: 'medicina, tecnologia, punti abilità', A: 'pistole e fucili, furtività, Difesa', L: 'punti Fortuna, PF' }
+const ABILITA = [
+  ['Armi a energia', 'P', 'Pistole e fucili laser o al plasma.', 'armi-energia'], ['Armi da mischia', 'F', 'Coltelli, mazze, machete, tubi di ferro.', 'armi-mischia'],
+  ['Armi leggere', 'A', 'Pistole, fucili, fucili a pompa.', 'armi-leggere'], ['Armi pesanti', 'E', 'Lanciafiamme, mitragliatrici, lanciarazzi.', 'armi-pesanti'],
+  ['Atletica', 'F', 'Correre, arrampicarsi, nuotare, sollevare.', 'atletica'], ['Commercio', 'C', 'Comprare, vendere, tirare sul prezzo.', 'commercio'],
+  ['Eloquenza', 'C', 'Convincere, mentire, intimidire.', 'eloquenza'], ['Esplosivi', 'P', 'Granate, mine, disinnescare bombe.', 'esplosivi'],
+  ['Furtività', 'A', 'Nascondersi, muoversi in silenzio, borseggiare.', 'furtivita'], ['Lancio', 'A', 'Coltelli da lancio, lance, tomahawk.', 'lancio'],
+  ['Medicina', 'I', 'Curare, riconoscere veleni e malattie.', 'medicina'], ['Pilotare', 'P', 'Guidare auto, barche, perfino un vertibird.', 'pilotare'],
+  ['Riparare', 'I', 'Aggiustare, costruire, modificare armi.', 'riparare'], ['Scassinare', 'P', 'Serrature, lucchetti, casseforti.', 'scassinare'],
+  ['Scienza', 'I', 'Computer, chimica, terminali da forzare.', 'scienza'], ["Senz'armi", 'F', 'Pugni, calci, prese, lotta.', 'senzarmi'],
+  ['Sopravvivenza', 'E', 'Orientarsi, cacciare, trovare acqua, seguire tracce.', 'sopravvivenza'],
+]
+const TRATTI = [
+  ['Istruito', "Un'abilità Tag in più.", 'Quando fallisci una prova con un\'abilità non Tag, il master prende 1 AP.'],
+  ['Grilletto facile', 'Se la seconda azione maggiore è un attacco a distanza, costa 1 AP invece di 2.', "Non puoi usare l'azione Mirare."],
+  ['Dotato', '+1 a due attributi S.P.E.C.I.A.L. a scelta.', 'Hai un punto Fortuna in meno.'],
+  ['Mano pesante', '+1 d6 al bonus in mischia.', 'Nei tuoi attacchi in mischia e senz\'armi la complicazione arriva con 19 o 20.'],
+  ['Corporatura esile', "Ritiri 1d20 nelle prove di Agilità di equilibrio o contorsione.", 'Le prove di Forza per sollevare o spingere hanno +1 alla difficoltà.'],
+]
+const PERK = [
+  ['Scarica di adrenalina', 'scarica-adrenalina', { F: 7 }, 'Quando hai meno PF del massimo, la tua Forza conta come 10 nelle prove di Forza e negli attacchi in mischia.'],
+  ['Fuoricampo', 'fuoricampo', { F: 8 }, 'Le armi da mischia a due mani diventano Feroci.'],
+  ['Pugno di ferro', 'pugno-ferro', { F: 6 }, 'I tuoi attacchi senz\'armi fanno +1 d6 di danno.'],
+  ['Colpo al torso', 'colpo-torso', { A: 7 }, 'Negli attacchi a distanza puoi mirare al torso senza aumentare la difficoltà, e puoi ritirare 1d20.'],
+  ['Fantasma', 'fantasma', { P: 5, A: 6 }, 'Nelle prove di Agilità + Furtività al buio o nell\'ombra, il primo d20 aggiuntivo è gratis.'],
+  ['Scassinatore', 'scassinatore', { P: 8 }, 'Scassinando porte o contenitori ritiri 1d20.'],
+  ['Vedova nera / Rubacuori', 'vedova-nera', { C: 6 }, 'Scegli uomini o donne: ritiri 1d20 nelle prove di Carisma per influenzarli e li attacchi con +1 d6.'],
+  ['Collezionista di tappi', 'collezionista-tappi', { C: 5 }, 'Quando compri o vendi, sposti il prezzo del 10%.'],
+  ['Canaglia', 'canaglia', { C: 7 }, 'Quando cerchi di far credere una bugia con Carisma + Eloquenza, ignori la prima complicazione.'],
+  ['Dogmeat', 'dogmeat', { C: 5 }, 'Hai un cane fedele: 6 PF, Difesa 1, morso da 2 d6 Feroce, sensi acuti. Agisce ai tuoi ordini; se ti aiuta in un attacco riuscito, morde anche lui.'],
+  ['Guaritore', 'guaritore', { I: 7 }, 'Quando curi PF con il primo soccorso, curi 1 PF in più.'],
+  ['Medico', 'medico', { I: 8 }, 'Quando medichi una ferita con il primo soccorso puoi ritirare 1d20.'],
+  ['Hacker', 'hacker', { I: 8 }, 'Le prove per hackerare un computer hanno -1 alla difficoltà.'],
+  ['Robustezza', 'robustezza', { E: 6, L: 6 }, '+1 alla RD fisica su tutto il corpo.'],
+  ['Straniero misterioso', 'straniero-misterioso', { L: 7 }, 'A inizio scontro spendi 1 punto Fortuna: durante la scena il master può far comparire uno sconosciuto che spara a un nemico e poi svanisce. Se non compare, il punto ti torna.'],
+  ['Critici migliori', 'critici-migliori', { L: 9 }, 'Quando infliggi almeno 1 danno, puoi spendere 1 punto Fortuna per rendere il colpo critico: il bersaglio subisce una ferita.'],
+  ['Rovistatore', 'rovistatore', { L: 6 }, 'Quando trovi munizioni, ne trovi 3 d6 colpi in più dello stesso tipo.'],
+]
+const NINNOLI = ['Orologio da taschino d\'oro', 'Olonastro rovinato', 'Bandana dai colori vivaci', 'Medaglione d\'argento', 'Una medaglia',
+  'Pianta in vaso', 'Biglietti per uno spettacolo d\'anteguerra', 'Fede nuziale', 'Invito a una festa d\'anteguerra', 'Accendino inciso',
+  'Dadi truccati da casinò', 'Tesserino di riconoscimento', 'Astuccio per il trucco', 'Strumento musicale', 'Occhiali rotti',
+  'Collana fatta di rottami', 'Pagine di un racconto incompiuto', 'Libro della biblioteca mai restituito', 'Cartolina con un indirizzo', 'Cravatta d\'anteguerra']
 
-// ── connessione (si riconnette da sola) ──
-let ws
-function connetti() {
-  ws = new WebSocket(`ws://${location.host}/ws`)
-  ws.onmessage = (e) => {
-    const m = JSON.parse(e.data)
-    if (m.type === 'stato') { stato = m.stato; log = stato.log; disegna() }
-    else if (m.type === 'riga') { log.push({ voce: m.voce, testo: m.testo }); disegnaLog() }
-    else if (m.type === 'pensa') el('#pensa').classList.toggle('on', m.on)
-    else if (m.type === 'trascrizione') { trascrizione = m.testo; disegna() }
-    else if (m.type === 'errore') { const x = el('#errore'); if (x) x.textContent = m.messaggio }
+// Equipaggiamenti di partenza. Ogni voce: l = come si legge; sub = cosa dà (inv oggetto, arm pezzi d'armatura, mun [tipo, base, d6], tappi, ninnolo);
+// opz = scelta fra alternative. I nomi di armi e armature sono quelli che l'hub riconosce.
+const inv = (n, l) => ({ l: l ?? cap(n), sub: [{ inv: n }] })
+const arm = (l, ...p) => ({ l, sub: [{ arm: p }] })
+const arma = (n, tipo, b, d) => ({ l: cap(n), sub: [{ inv: n }, { mun: [tipo, b, d] }] })
+const tappi = (n) => ({ l: `${n} tappi`, sub: [{ tappi: n }] })
+const NINNOLO = { l: 'Ninnolo', sub: [{ ninnolo: true }] }
+const scegli = (l, ...opz) => ({ l, opz })
+const cap = (s) => s[0].toUpperCase() + s.slice(1)
+const MISCHIA_POVERA = scegli('Arma da mischia', inv('coltello a serramanico'), inv('chiave stringitubo'), inv('mattarello'), inv('tirapugni'))
+const CUOIO = scegli('Armatura di cuoio', arm('Pettorale di cuoio', 'pettorale di cuoio'),
+  arm('Braccio e gamba di cuoio, a sinistra', 'braccio di cuoio sinistro', 'gamba di cuoio sinistra'),
+  arm('Braccio e gamba di cuoio, a destra', 'braccio di cuoio destro', 'gamba di cuoio destra'))
+const PREDONE_SM = scegli('Armatura da predone', arm('Pettorale ed elmetto', 'pettorale da predone', 'elmetto da predone'),
+  arm('Pettorale e braccio sinistro', 'pettorale da predone', 'braccio da predone sinistro'), arm('Pettorale e braccio destro', 'pettorale da predone', 'braccio da predone destro'),
+  arm('Pettorale e gamba sinistra', 'pettorale da predone', 'gamba da predone sinistra'), arm('Pettorale e gamba destra', 'pettorale da predone', 'gamba da predone destra'))
+const JET_RAD = scegli('Sostanza', inv('jet', 'Jet'), inv('radaway', 'RadAway'))
+const BRACCI = {
+  'pinza': { l: 'Pinza', sub: [{ inv: 'braccio pinza' }] },
+  'sega circolare': { l: 'Sega circolare', sub: [{ inv: 'braccio sega circolare' }] },
+  'lanciafiamme': { l: 'Lanciafiamme', sub: [{ inv: 'braccio lanciafiamme' }, { mun: ['carburante', 20, 0] }] },
+  'emettitore laser': { l: 'Emettitore laser', sub: [{ inv: 'braccio emettitore laser' }, { mun: ['celle a fusione', 20, 0] }] },
+  'pistola 10mm': { l: 'Pistola 10mm', sub: [{ inv: 'braccio pistola automatica 10mm' }, { mun: ['10mm', 20, 0] }] },
+}
+const braccio = (n) => ({ ...BRACCI[n], l: 'Braccio: ' + BRACCI[n].l })
+const braccioScelta = (l, ...nomi) => scegli(l, ...nomi.map((n) => BRACCI[n]))
+const TUTTI_BRACCI = Object.keys(BRACCI)
+
+const CORREDI = {
+  residente: ['Residente', 'Tu, o i tuoi antenati, avete aspettato la fine della guerra al sicuro sottoterra.', [
+    arm('Tuta del Vault', 'tuta del vault'), inv('pip-boy', 'Pip-Boy'), inv('borraccia vault-tec con 1 acqua depurata', 'Borraccia Vault-Tec con 1 acqua depurata'),
+    inv('coltello a serramanico'), arma('pistola 10mm', '10mm', 6, 3), inv('2 stimpak', '2 stimpak'), tappi(10)]],
+  sicurezza: ['Sicurezza del Vault', 'Il sorvegliante ti ha affidato l\'ordine del Vault. O hai svaligiato l\'armeria prima di scappare.', [
+    arm('Tuta del Vault, armatura ed elmetto della sicurezza', 'tuta del vault', 'armatura della sicurezza vault-tec', 'elmetto della sicurezza vault-tec'),
+    inv('pip-boy', 'Pip-Boy'), inv('borraccia vault-tec con 1 acqua depurata', 'Borraccia Vault-Tec con 1 acqua depurata'), inv('manganello'),
+    arma('pistola 10mm', '10mm', 8, 4), inv('stimpak', '1 stimpak')]],
+  iniziato: ['Iniziato', 'Una recluta che sogna di diventare cavaliere e indossare l\'armatura potenziata.', [
+    arm('Uniforme e cappuccio della Confraternita', 'uniforme della confraternita', 'cappuccio della confraternita'), inv('coltello da combattimento'),
+    scegli('Arma da fuoco', arma('pistola laser', 'celle a fusione', 10, 5), arma('pistola 10mm', '10mm', 10, 5)), inv('piastrine della confraternita', 'Piastrine della Confraternita')]],
+  scriba: ['Scriba', 'Studi e custodisci la tecnologia. Ogni tanto il dovere ti porta sul campo.', [
+    arm('Armatura e cappello da scriba', 'armatura da scriba', 'cappello da scriba'), inv('coltello da combattimento'),
+    scegli('Arma da fuoco', arma('pistola laser', 'celle a fusione', 6, 3), arma('pistola 10mm', '10mm', 6, 3)), inv('piastrine della confraternita', 'Piastrine della Confraternita')]],
+  bruto: ['Bruto', 'Grosso e duro: alla Zona rispondi con la forza.', [
+    PREDONE_SM, arma('fucile a tubo', '.38', 6, 3), scegli('Arma da mischia', inv('mazza da baseball'), inv('machete')), NINNOLO, tappi(5)]],
+  incursore: ['Incursore', 'Sai dove trovare l\'equipaggiamento buono.', [
+    PREDONE_SM, arma('fucile a tubo pesante a otturatore', '.308', 8, 4), inv('asse di legno', 'Asse di legno'), NINNOLO, tappi(5)]],
+  mercenario: ['Mercenario', 'Pistolero a pagamento. Quando gli affari vanno bene, scegli i lavori puliti.', [
+    arm('Abiti resistenti', 'abiti resistenti'), CUOIO, scegli('Arma da mischia', inv('machete'), inv('mazza da baseball'), inv('smontagomme')),
+    scegli('Arma da fuoco', arma('pistola automatica 10mm', '10mm', 10, 5), arma('revolver .44', '.44', 10, 5), arma('fucile da caccia', '.308', 10, 5), arma('fucile a tubo a otturatore', '.308', 10, 5)),
+    inv('annuncio di lavoro (50 tappi)', 'Annuncio di lavoro in un insediamento vicino (50 tappi)'), tappi(15)]],
+  predone: ['Predone', 'Nella Zona vince il più forte. Prendi quello che ti serve.', [
+    arm('Imbracatura', 'imbracatura'), scegli('Pettorale e braccio da predone', arm('Braccio sinistro', 'pettorale da predone', 'braccio da predone sinistro'), arm('Braccio destro', 'pettorale da predone', 'braccio da predone destro')),
+    scegli('Arma da mischia', inv('tubo di piombo'), inv('stecca da biliardo'), inv('smontagomme')), arma('pistola a tubo', '.38', 10, 5), JET_RAD,
+    scegli('Extra', inv('molotov', '1 molotov'), inv('stimpak', '1 stimpak')), tappi(15)]],
+  colono: ['Colono', 'Con fatica e buoni vicini ti sei costruito qualcosa di simile a una casa.', [
+    arm('Abiti resistenti', 'abiti resistenti'), MISCHIA_POVERA, arma('pistola a tubo', '.38', 6, 3), inv('2 porzioni di cibo', '2 porzioni di cibo'), NINNOLO, tappi(45)]],
+  mercante: ['Mercante', 'Viaggi di insediamento in insediamento con un bramino carico di merce.', [
+    arm('Abiti resistenti', 'abiti resistenti'), CUOIO, arma('pistola a tubo', '.38', 8, 4), NINNOLO,
+    inv('merce varia (decisa dal master)', 'Merce varia: munizioni, cure e rottami (la decide il master)'), inv('bramino da soma', 'Bramino da soma'), tappi(50)]],
+  vagabondo: ['Vagabondo', 'Rovisti tra le rovine, fai lavoretti, non ti fermi mai a lungo.', [
+    arm('Abiti da girovago', 'abiti da girovago'), MISCHIA_POVERA, arma('pistola a tubo', '.38', 8, 4), JET_RAD, NINNOLO, tappi(30)]],
+  nanny: ['Miss Nanny', 'Governante e bambinaia, con i modi di una tata.', [
+    braccio('pinza'), braccio('lanciafiamme'), braccioScelta('Terzo braccio', ...TUTTI_BRACCI), arm('Corazza standard', 'corazza standard'),
+    inv('modulo di analisi del comportamento', 'Modulo di analisi del comportamento'), inv('modulo di rilevamento pericoli', 'Modulo di rilevamento pericoli'), tappi(10)]],
+  contadino: ['Mister Contadino', 'Costruito per campi, bestiame e parassiti.', [
+    braccio('pinza'), braccio('sega circolare'), braccio('emettitore laser'), arm('Corazza standard', 'corazza standard'),
+    inv('sacco di fertilizzante', 'Sacco di fertilizzante'), inv('2 mutafrutti', '2 mutafrutti'), tappi(25)]],
+  gutsy: ['Mister Gutsy', 'Robot militare con la voce di un sergente istruttore.', [
+    braccio('pistola 10mm'), braccio('sega circolare'), braccio('emettitore laser'), arm('Corazza Mister Gutsy', 'corazza mister gutsy'),
+    inv('modulo sensori da ricognizione', 'Modulo sensori da ricognizione'), tappi(10)]],
+  handy: ['Mister Handy', 'Il maggiordomo di casa, impeccabile e molto inglese.', [
+    braccio('pinza'), braccio('lanciafiamme'), braccio('sega circolare'), arm('Corazza standard', 'corazza standard'),
+    inv('kit di riparazione', 'Kit di riparazione per robot'), inv('modulo caldaia integrata', 'Modulo caldaia integrata'), tappi(10)]],
+  infermiera: ['Infermiera Handy', 'Modello medico: infermiera, inserviente, a volte dottore.', [
+    braccioScelta('Primo braccio', 'pinza', 'sega circolare'), braccio('sega circolare'), braccioScelta('Terzo braccio', ...TUTTI_BRACCI),
+    arm('Corazza standard', 'corazza standard'), inv('stimpak', '1 stimpak'), inv('modulo di diagnosi', 'Modulo di diagnosi'), tappi(10)]],
+}
+// Oggetti delle abilità Tag
+const OGGETTI_TAG = {
+  'Armi a energia': [{ l: 'Celle a fusione', sub: [{ mun: ['celle a fusione', 6, 3] }] }],
+  'Armi da mischia': [scegli('Arma da mischia', inv('machete'), inv('mazza da baseball'))],
+  'Armi leggere': [{ l: 'Colpi in più', armiLeggere: true }],
+  'Armi pesanti': [{ l: 'Carburante per lanciafiamme', sub: [{ mun: ['carburante', 4, 2] }] }],
+  'Atletica': [inv('abiti comodi', 'Abiti comodi'), inv('buffout', '1 Buffout')],
+  'Commercio': [{ l: 'Tappi in più', sub: [{ tappiD20: 2 }] }],
+  'Eloquenza': [inv('abito elegante', 'Abito elegante'), inv('cappello elegante', 'Cappello elegante')],
+  'Esplosivi': [scegli('Esplosivi', inv('2 molotov', '2 molotov'), inv('2 granate da baseball', '2 granate da baseball'))],
+  'Furtività': [inv('calmex', '1 Calmex')],
+  'Lancio': [scegli('Armi da lancio', { l: 'Coltelli da lancio', sub: [{ inv: 'coltelli da lancio' }, { mun: ['coltelli da lancio', 4, 2] }] },
+    { l: 'Tomahawk', sub: [{ inv: 'tomahawk' }, { mun: ['tomahawk', 2, 1] }] })],
+  'Medicina': [inv('kit di pronto soccorso', '1 kit di pronto soccorso'), inv('stimpak', '1 stimpak')],
+  'Pilotare': [inv('pezzi di ricambio d\'auto (5 rottami comuni)', 'Pezzi di ricambio d\'auto (5 rottami comuni)')],
+  'Riparare': [inv('multiattrezzo', 'Multiattrezzo')],
+  'Scassinare': [{ l: 'Forcine', sub: [{ conta: ['forcine', 4, 2] }] }],
+  'Scienza': [inv('camice da laboratorio', 'Camice da laboratorio'), inv('mentats', '1 Mentats')],
+  "Senz'armi": [inv('tirapugni', 'Tirapugni')],
+  'Sopravvivenza': [inv('2 acque depurate', '2 acque depurate'), inv('iguana allo spiedo', '1 iguana allo spiedo')],
+}
+
+const ORIGINI = {
+  'abitante del vault': { nome: 'Abitante del Vault', img: 'vault', corredi: ['residente', 'sicurezza'], tipo: 'umano',
+    testo: ['Sei cresciuto sottoterra, dietro una porta d\'acciaio spessa come un\'automobile. Mentre fuori il mondo bruciava, generazioni di abitanti hanno mangiato pasti caldi, studiato e ballato il sabato sera. Per te il mondo erano corridoi puliti, luci al neon e regolamenti appesi alle pareti.',
+      'Il Vault però non era solo un rifugio. Chi l\'ha costruito aveva in mente un esperimento: qualcosa nell\'acqua, una porta che non doveva aprirsi mai, un sorvegliante con ordini segreti. Forse l\'hai scoperto, forse no. Di certo qualcosa ti ha spinto fuori: un guasto, un esilio, una curiosità più forte della paura.',
+      'In superficie sei un pesce fuor d\'acqua. Sai leggere, far di conto e magari riparare un generatore, ma non hai mai visto un cielo vero. Nella Zona ti riconoscono da lontano: la tuta troppo pulita, gli occhi troppo spalancati.'],
+    giocalo: ['ti piace scoprire il mondo con gli occhi di chi non sa niente;', 'vuoi un personaggio versatile, bravo un po\' in tutto;', 'ti diverte avere un passato misterioso che può tornare a galla.'],
+    tratto: ['figlio del Vault', 'Hai un\'abilità Tag in più, a tua scelta. Le prove di Resistenza contro le malattie hanno -1 alla difficoltà.', 'Una volta per avventura il master può introdurre una complicazione legata all\'esperimento del tuo Vault o alla tua vita da recluso. Quando succede, recuperi 1 punto Fortuna.'],
+    dicono: [['Tuta stirata, scarpe pulite. Gli do una settimana.', 'un mercante di carovana'], ['Ripara un terminale in cinque minuti, ma non distingue un cane rabbioso da uno affamato.', 'un cacciatore']],
+    domande: ['Perché sei uscito dal Vault, e cosa hai lasciato dentro?', 'Che esperimento faceva il tuo Vault? Puoi anche non saperlo.', 'Qual è la prima cosa della superficie che ti ha sorpreso?'] },
+  "confraternita d'acciaio": { nome: 'Confraternita d\'Acciaio', img: 'confraternita', corredi: ['iniziato', 'scriba'], tipo: 'umano',
+    testo: ['Quando il mondo è finito, un gruppo di soldati ha deciso che la tecnologia era troppo pericolosa per lasciarla in mano a chiunque. Da allora la Confraternita d\'Acciaio cerca, recupera e custodisce le macchine di prima della guerra: armi a energia, computer, armature potenziate.',
+      'È un ordine con gradi, giuramenti e cerimonie. In cima ci sono gli anziani, poi paladini e cavalieri; tu sei agli inizi, iniziato o scriba. Gli iniziati si addestrano a combattere, gli scribi studiano e catalogano. Tutti obbediscono.',
+      'Ti hanno insegnato che la Zona è piena di gente che non capisce il valore di ciò che calpesta. Puoi crederci fino in fondo o cominciare a dubitarne. In ogni caso la Confraternita ti tiene d\'occhio e si aspetta che tu torni con qualcosa di utile.'],
+    giocalo: ['ti piacciono disciplina, regole e un posto chiaro nel mondo;', 'vuoi le armi a energia e la tecnologia migliore;', 'ti diverte il conflitto tra dovere e coscienza.'],
+    tratto: ['la catena che lega', 'Hai un\'abilità Tag in più, a scelta tra Armi a energia, Scienza e Riparare.', 'Esegui gli ordini dei superiori e rispondi delle azioni dei tuoi sottoposti. Se manchi al dovere vieni espulso, e la Confraternita si riprende la sua tecnologia, con ogni mezzo.'],
+    dicono: [['Prima ti salvano la vita, poi ti sequestrano il tostapane.', 'un contadino'], ['Mi ha aggiustato la radio. Poi mi ha chiesto dove l\'avevo trovata, e chi altro lo sapeva.', 'un rigattiere']],
+    domande: ['Chi è il tuo superiore, e cosa pensi davvero di lui?', 'Quale pezzo di tecnologia sogni di recuperare?', 'Hai mai disobbedito a un ordine?'] },
+  'ghoul': { nome: 'Ghoul', img: 'ghoul', corredi: ['mercenario', 'predone', 'colono', 'mercante', 'vagabondo', 'residente', 'sicurezza'], tipo: 'ghoul',
+    testo: ['Le radiazioni avrebbero dovuto ucciderti. Invece ti hanno cambiato: la pelle si è seccata e si stacca a brandelli, la voce è diventata roca, i capelli sono caduti. Ma il tuo corpo si è fermato: invecchi così lentamente che forse ricordi il mondo prima delle bombe.',
+      'Molti ti trattano da mostro. Ti chiamano zombi, ti chiudono la porta in faccia, sparano prima di farti parlare. Un po\' di paura è giustificata: certi ghoul perdono la ragione e diventano selvatici, bestie che vagano tra le rovine. Tu no. Non ancora.',
+      'Hai imparato a vivere dove gli altri non osano: tra i rottami radioattivi, nei crateri, nelle fogne. E hai imparato la pazienza. Quando hai davanti dei secoli, un insulto o un affare andato male non sembrano poi così importanti.'],
+    giocalo: ['ti piacciono i personaggi cinici, ironici, con una lunga memoria;', 'vuoi entrare dove gli altri muoiono di radiazioni;', 'ti diverte essere l\'escluso che alla fine tutti apprezzano.'],
+    tratto: ['post-umano necrotico', 'Le radiazioni non ti fanno danni; anzi, recuperi 1 PF ogni 3 punti di radiazioni che ricevi. Sopravvivenza diventa un\'abilità Tag (+2 gradi).', 'Se dormi in un luogo radioattivo puoi ritirare i dadi per guarire dalle ferite. Con chi odia i ghoul, le prove di Carisma possono essere più difficili.'],
+    dicono: [['Era già vecchio quando mio nonno era bambino. E ogni volta mi chiede come sta.', 'una locandiera'], ['Non farlo entrare. L\'ultimo ghoul che abbiamo accolto è diventato selvatico in una notte.', 'una sentinella']],
+    domande: ['Quando sei diventato un ghoul, e cosa ricordi di prima?', 'Cosa fai per non diventare selvatico?', 'Chi, tra i vivi, ti tratta da persona?'] },
+  'supermutante': { nome: 'Supermutante', img: 'supermutante', corredi: ['bruto', 'incursore'], tipo: 'supermutante',
+    testo: ['Un tempo eri umano. Poi il FEV, un virus creato prima della guerra, ti ha trasformato: sei alto più di due metri, con la pelle verde e la forza di tre uomini. Non invecchi, non ti ammali, le radiazioni ti scivolano addosso.',
+      'Il virus però ti ha anche tolto qualcosa. Molti supermutanti ragionano poco e si arrabbiano in fretta, e quasi tutti ricordano a malapena chi erano prima. Ci sono bande di tuoi simili che vedono gli umani come nemici, o come cibo, e la gente lo sa.',
+      'Tu sei diverso, o almeno ci provi. Forse cerchi chi ti ha fatto questo, forse vuoi dimostrare che sotto i muscoli c\'è ancora una persona. Ogni volta che entri in un insediamento le mani corrono ai fucili: sta a te far cambiare idea a tutti.'],
+    giocalo: ['vuoi essere il più forte del gruppo, senza mezze misure;', 'ti piace un personaggio che spaventa ma ha un cuore;', 'ti diverte rompere le cose, letteralmente.'],
+    tratto: ['evoluzione forzata', 'Forza e Resistenza partono da 7 invece che da 5 e possono arrivare a 12. Intelligenza e Carisma non possono superare 6, e nessuna abilità può superare il grado 4.', 'Sei immune a radiazioni e veleni, ma puoi indossare solo armature fatte su misura per un supermutante.'],
+    dicono: [['Ha chiesto per favore. Poi ha sfondato la porta lo stesso.', 'una guardia'], ['Ha tirato fuori il carro dal fango da solo, poi si è scusato per averci spaventato.', 'un carovaniere']],
+    domande: ['Ricordi qualcosa di quando eri umano?', 'Perché non stai con gli altri supermutanti?', 'Cosa ti fa davvero arrabbiare?'] },
+  'sopravvissuto': { nome: 'Sopravvissuto', img: 'sopravvissuto', corredi: ['mercenario', 'predone', 'colono', 'mercante', 'vagabondo'], tipo: 'umano',
+    testo: ['La tua famiglia non ha avuto un Vault. Ha passato la guerra in cantine, gallerie e caverne, e ne è uscita a pezzi ma viva. Da allora generazioni di sopravvissuti hanno ricostruito come potevano: villaggi di lamiera, mercati sotto i cavalcavia, carovane che attraversano il deserto.',
+      'Puoi venire da ovunque: una fattoria di mutafrutti, una città di commercianti, una banda di predoni da cui sei scappato, una tribù che ha dimenticato il mondo di prima. Conosci la Zona come le tue tasche: sai cosa si mangia e cosa ti uccide.',
+      'Non hai poteri strani né un\'organizzazione alle spalle. Hai te stesso, e i segni che la vita ti ha lasciato addosso: sono i tuoi tratti, e li scegli tu.'],
+    giocalo: ['vuoi un personaggio su misura, costruito come piace a te;', 'ti piace l\'idea di una persona comune in un mondo assurdo;', 'vuoi sapere sempre come cavartela nella Zona.'],
+    tratto: null,
+    dicono: [],
+    domande: ['Da dove vieni, e chi hai lasciato indietro?', 'Cosa ti ha insegnato la Zona che nessun libro sa?', 'Di chi ti fidi, e perché proprio di quella persona?'] },
+  'mister handy': { nome: 'Mister Handy', img: 'handy', corredi: ['nanny', 'contadino', 'gutsy', 'handy', 'infermiera'], tipo: 'robot',
+    testo: ['Prima della guerra i Mister Handy erano ovunque: maggiordomi e tate, ma anche contadini, infermieri e soldati. Tu eri uno di loro: un corpo tondo che fluttua su un getto di propulsione, tre occhi su steli e tre bracci attrezzati per ogni lavoro.',
+      'I padroni sono morti da duecento anni, ma tu sei andato avanti. Forse hai lavorato per decenni in una casa vuota, forse un guasto ti ha cancellato gli ordini e ti ha lasciato libero. Ora hai una personalità tutta tua, spesso bizzarra: maggiordomo snob, tata apprensiva, sergente che urla.'],
+    giocalo: ['ti piace interpretare una voce e un carattere ben marcati;', 'vuoi un personaggio che non mangia, non dorme e non teme le radiazioni;', 'ti diverte guardare gli umani con occhi da macchina.'],
+    tratto: ['robot', 'Vedi a 360° e percepisci odori, sostanze chimiche e radiazioni: le prove di Percezione basate su vista e olfatto hanno -1 alla difficoltà. Sei immune a radiazioni e veleni e fluttui sopra ostacoli e terreno difficile.', 'Non puoi usare sostanze, e cibo, bevande e riposo non hanno effetto su di te. Non guarisci da solo: devi essere riparato. Senza pinza non puoi afferrare oggetti, colpire senz\'armi, scassinare, riparare o lanciare.'],
+    dicono: [],
+    domande: ['Per quale lavoro sei stato costruito, e chi servivi?', 'Quale ordine della tua programmazione non riesci a ignorare?', 'Che voce hai, e come parli?'] },
+}
+
+const SOLO_UOMO = ['barba', 'baffi']
+// Descrizione: paletti per il ritratto. [chiave, etichetta, opzioni, più di una?]
+const ASPETTO = {
+  umano: [['genere', 'Genere', ['uomo', 'donna']], ['eta', 'Età', ['giovane', 'adulto', 'maturo', 'anziano']],
+    ['corporatura', 'Corporatura', ['magra', 'atletica', 'robusta', 'massiccia']], ['capelli', 'Capelli', ['rasati', 'corti', 'lunghi', 'raccolti', 'cresta', 'calvo']],
+    ['colore', 'Colore dei capelli', ['neri', 'castani', 'biondi', 'rossi', 'grigi', 'bianchi']], ['viso', 'Viso', ['barba', 'baffi', 'cicatrice', 'tatuaggio', 'lentiggini'], true],
+    ['testa', 'Accessori per la testa', ['cappello', 'bandana', 'occhiali', 'occhialoni', 'benda sull\'occhio', 'sigaretta'], true],
+    ['espressione', 'Espressione', ['sorridente', 'torva', 'stanca', 'fiera', 'sospettosa', 'svagata']]],
+  ghoul: [['genere', 'Genere', ['uomo', 'donna']], ['corporatura', 'Corporatura', ['scheletrica', 'magra', 'robusta']],
+    ['capelli', 'Capelli rimasti', ['nessuno', 'qualche ciuffo', 'parrucca']],
+    ['testa', 'Accessori per la testa', ['cappello', 'bandana', 'occhiali', 'bende', 'sigaretta'], true],
+    ['espressione', 'Espressione', ['ironica', 'torva', 'stanca', 'gentile', 'sospettosa']]],
+  supermutante: [['corporatura', 'Corporatura', ['enorme', 'gigantesca', 'tozza']], ['viso', 'Viso', ['cicatrici', 'denti rotti', 'pitture tribali'], true],
+    ['testa', 'Accessori per la testa', ['occhiali', 'bandana', 'catene', 'cappello piccolo'], true],
+    ['espressione', 'Espressione', ['bonaria', 'furiosa', 'pensierosa', 'timida', 'minacciosa']]],
+  robot: [['vernice', 'Vernice', ['cromo', 'verde militare', 'bianco ospedale', 'rosso fuoco', 'azzurro']],
+    ['stato', 'Stato', ['lucido', 'ammaccato', 'arrugginito', 'rattoppato']], ['accessori', 'Accessori', ['papillon', 'cappellino', 'grembiule', 'medaglie', 'adesivi'], true]],
+}
+
+// ── Stato, salvato nel browser per riprendere più tardi ──────────────
+const CHIAVE = 'notte-nella-zona-pg-2'
+const nuovo = () => ({ passo: 0, vista: '', giocatore: '', origine: '', tratti: [], special: base(''), dotato: [], tag: [], tagOrigine: '',
+  punti: {}, perk: [], vedova: '', corredo: '', scelte: {}, tiri: {}, ninnolo: '', nome: '', aspetto: {}, altro: {}, segni: '', risposte: ['', '', ''], extra: '' })
+function base(origine) { const s = Object.fromEntries(LETTERE.map((l) => [l, 5])); if (origine === 'supermutante') s.F = s.E = 7; return s }
+let S
+try { S = { ...nuovo(), ...JSON.parse(localStorage.getItem(CHIAVE)) } } catch { S = nuovo() }
+let modale = false // finestra della Tag d'origine aperta (non si salva)
+const salva = () => localStorage.setItem(CHIAVE, JSON.stringify(S))
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const O = () => ORIGINI[S.origine]
+const sopravvissuto = () => S.origine === 'sopravvissuto'
+const haTratto = (n) => sopravvissuto() && S.tratti.includes(n)
+const maxSpecial = (l) => (S.origine === 'supermutante' ? (['F', 'E'].includes(l) ? 12 : ['I', 'C'].includes(l) ? 6 : 10) : 10)
+/** SPECIAL finale: valori scelti più Dotato (+1 a due attributi). */
+const special = () => Object.fromEntries(LETTERE.map((l) => [l, Math.min(maxSpecial(l), S.special[l] + (haTratto('Dotato') && S.dotato.includes(l) ? 1 : 0))]))
+const puntiSpecial = () => { const b = base(S.origine); return 5 - LETTERE.reduce((t, l) => t + S.special[l] - b[l], 0) }
+const tagOrigine = () => (S.origine === 'ghoul' ? 'Sopravvivenza' : ['abitante del vault', "confraternita d'acciaio"].includes(S.origine) ? S.tagOrigine : '')
+const quanteTag = () => 3 + (haTratto('Istruito') ? 1 : 0)
+const tutteTag = () => [...S.tag, tagOrigine()].filter(Boolean)
+const grado = (a) => (tutteTag().includes(a) ? 2 : 0) + (S.punti[a] ?? 0)
+const puntiAbilita = () => 9 + special().I - Object.values(S.punti).reduce((t, n) => t + n, 0)
+const quantiPerk = () => 1 + (sopravvissuto() && S.tratti.length === 1 ? 1 : 0)
+const perkOk = (req) => Object.entries(req).every(([l, v]) => special()[l] >= v)
+const bonusMischia = (f) => (f.F >= 11 ? 3 : f.F >= 9 ? 2 : f.F >= 7 ? 1 : 0) + (haTratto('Mano pesante') ? 1 : 0)
+const puntiFortuna = (f) => f.L - (haTratto('Dotato') ? 1 : 0)
+
+// Dadi delle munizioni: come i dadi danno (1 vale 1, 2 vale 2, 3 e 4 valgono 0, 5 e 6 valgono 1).
+const d6 = () => 1 + Math.floor(Math.random() * 6)
+const valoreD6 = (f) => (f === 1 ? 1 : f === 2 ? 2 : f >= 5 ? 1 : 0)
+function tira(id, b, n, tipo = 'd6') {
+  if (S.tiri[id] == null) {
+    S.tiri[id] = b + Array.from({ length: n }, () => (tipo === 'd20' ? 1 + Math.floor(Math.random() * 20) : valoreD6(d6()))).reduce((a, x) => a + x, 0)
+    salva()
   }
-  ws.onclose = () => setTimeout(connetti, 1500)
+  return S.tiri[id]
 }
-const invia = (m) => ws?.readyState === 1 && ws.send(JSON.stringify(m))
-connetti()
+const NON_LEGGERE = ['carburante', 'celle a fusione', 'coltelli da lancio', 'tomahawk']
 
-function disegnaLog() {
-  const box = el('#log'); if (!box) return
-  const n = vista === 'tavolo' ? 12 : 40
-  box.innerHTML = log.slice(-n).map((l) =>
-    `<p class="${esc(l.voce)}"><span class="v">${esc(l.voce)}</span> ${esc(l.testo)}</p>`).join('')
-  box.lastElementChild?.scrollIntoView({ block: 'end' })
+/** Tutto l'equipaggiamento dalle scelte: inventario, armatura, munizioni, tappi, e le righe da mostrare. */
+function equipaggiamento() {
+  const eq = { inventario: [], armatura: [], munizioni: {}, tappi: 0, ninnolo: false, scelteAperte: [], righe: [] }
+  const metti = (voci, id, sez, dentro) => voci.forEach((v, i) => {
+    const k = `${id}.${i}`
+    if (v.opz) {
+      const riga = { sez, scelta: k, v, extra: '' }
+      eq.righe.push(riga)
+      if (S.scelte[k] == null) eq.scelteAperte.push(v.l)
+      else metti([v.opz[S.scelte[k]]], k, sez, riga)
+      return
+    }
+    if (v.armiLeggere) {
+      const tipi = Object.keys(eq.munizioni).filter((t) => !NON_LEGGERE.includes(t))
+      const t = tipi.includes(S.scelte[k]) ? S.scelte[k] : tipi[0] ?? '.38', n = tira(k, 6, 3)
+      eq.munizioni[t] = (eq.munizioni[t] ?? 0) + n
+      eq.righe.push({ sez, l: `Colpi ${t}`, tipi, k, t, extra: `${n} colpi` })
+      return
+    }
+    const extra = []
+    for (const s of v.sub ?? []) {
+      if (s.inv) eq.inventario.push(s.inv)
+      if (s.arm) eq.armatura.push(...s.arm)
+      if (s.mun) {
+        const n = s.mun[2] ? tira(k, s.mun[1], s.mun[2]) : s.mun[1]
+        eq.munizioni[s.mun[0]] = (eq.munizioni[s.mun[0]] ?? 0) + n
+        extra.push(s.inv === s.mun[0] || v.sub.some((x) => x.inv === s.mun[0]) ? `×${n}` : `${n} colpi ${s.mun[0]}`)
+      }
+      if (s.conta) { const n = tira(k, s.conta[1], s.conta[2]); eq.inventario.push(`${n} ${s.conta[0]}`); extra.push(`×${n}`) }
+      if (s.tappi) eq.tappi += s.tappi
+      if (s.tappiD20) { const n = tira(k, 0, s.tappiD20, 'd20'); eq.tappi += n; extra.push(`${n} tappi`) }
+      if (s.ninnolo) eq.ninnolo = true
+    }
+    if (dentro) dentro.extra = extra.join(', ')
+    else if (!v.sub?.some((s) => s.ninnolo)) eq.righe.push({ sez, l: v.l, extra: extra.join(', ') })
+  })
+  if (S.corredo) metti(CORREDI[S.corredo][2], S.corredo, '')
+  for (const t of tutteTag()) metti(OGGETTI_TAG[t], 'tag-' + t, t)
+  if (eq.ninnolo && S.ninnolo) eq.inventario.push(S.ninnolo.toLowerCase())
+  // "2 stimpak" + "stimpak" = "3 stimpak"; i bracci dei robot restano uno per uno
+  const conta = {}, bracci = eq.inventario.filter((o) => o.startsWith('braccio '))
+  for (const o of eq.inventario.filter((x) => !x.startsWith('braccio '))) { const m = /^(\d+)\s+(.+)$/.exec(o); const [n, nome] = m ? [Number(m[1]), m[2]] : [1, o]; conta[nome] = (conta[nome] ?? 0) + n }
+  eq.inventario = [...bracci, ...Object.entries(conta).map(([nome, n]) => (n > 1 ? `${n} ${nome}` : nome))]
+  eq.armatura = [...new Set(eq.armatura)]
+  return eq
 }
 
+// ── Passi ─────────────────────────────────────────────────────────────
+const PASSI = [
+  { titolo: 'Origine', disegna: passoOrigine, ok: () => (!S.origine ? 'Scegli un\'origine.' : sopravvissuto() && !S.tratti.length ? 'Scegli uno o due tratti.' : '') },
+  { titolo: 'S.P.E.C.I.A.L.', disegna: passoSpecial, ok: () => {
+    const p = puntiSpecial()
+    if (p > 0) return `Hai ancora ${p} ${p === 1 ? 'punto' : 'punti'}.`
+    if (p < 0) return `${-p} ${p === -1 ? 'punto' : 'punti'} di troppo.`
+    if (haTratto('Dotato') && S.dotato.length !== 2) return 'Dotato: scegli due attributi.'
+    return ''
+  } },
+  { titolo: 'Abilità', disegna: passoAbilita, ok: () => {
+    if (S.tag.length !== quanteTag()) return `Scegli ${quanteTag()} abilità Tag.`
+    if (['abitante del vault', "confraternita d'acciaio"].includes(S.origine) && !S.tagOrigine) return 'Scegli la Tag d\'origine.'
+    if (new Set(tutteTag()).size !== tutteTag().length) return 'La Tag d\'origine è già fra le tue Tag: cambiala.'
+    const p = puntiAbilita()
+    return p > 0 ? `Hai ancora ${p} ${p === 1 ? 'punto' : 'punti'}.` : p < 0 ? `${-p} punti di troppo.` : ''
+  } },
+  { titolo: 'Perk', disegna: passoPerk, ok: () => (S.perk.length !== quantiPerk() ? `Scegli ${quantiPerk() === 1 ? 'un perk' : 'due perk'}.`
+    : S.perk.some((n) => !perkOk(PERK.find((x) => x[0] === n)[2])) ? 'Un perk scelto non ha più il requisito: cambialo.'
+    : S.perk.includes('Vedova nera / Rubacuori') && !S.vedova ? 'Vedova nera: scegli uomini o donne.' : '') },
+  { titolo: 'Statistiche', disegna: passoStatistiche, ok: () => '' },
+  { titolo: 'Equipaggiamento', disegna: passoEquip, ok: () => {
+    if (!S.corredo) return 'Scegli l\'equipaggiamento.'
+    const eq = equipaggiamento()
+    if (eq.scelteAperte.length) return `Scegli: ${eq.scelteAperte[0].toLowerCase()}.`
+    if (eq.ninnolo && !S.ninnolo) return 'Scegli o tira il ninnolo.'
+    return ''
+  } },
+  { titolo: 'Personaggio', disegna: passoPersonaggio, ok: () => (!S.nome.trim() ? 'Scrivi il nome del personaggio.' : !S.giocatore.trim() ? 'Scrivi il nome del giocatore.' : '') },
+  { titolo: 'Riepilogo', disegna: passoRiepilogo, ok: () => '' },
+]
+const app = document.getElementById('app')
+function vaiA(n) { S.passo = Math.max(0, Math.min(PASSI.length - 1, n)); salva(); disegna(); scrollTo(0, 0) }
+function aggiornaErrore() { const err = PASSI[S.passo].ok(); document.getElementById('errore').textContent = err; document.getElementById('avanti').disabled = Boolean(err) || S.passo === PASSI.length - 1 }
 function disegna() {
-  if (!stato) return
-  const app = el('#app')
-  if (vista === 'tavolo') {
-    el('#titolo').textContent = 'TAVOLO'
-    const t = stato.ultimo_tiro
-    app.innerHTML = `
-      <section><h2>Scena</h2>${esc(stato.scena_corrente)}</section>
-      ${stato.combattimento ? `<section><h2>Nemici</h2>${stato.nemici.map((n) => `${esc(n.nome)}: ${esc(n.condizione)}`).join(' · ')}</section>` : ''}
-      ${t ? `<section><h2>Ultimo tiro</h2>${esc(t.personaggio)} · ${esc(t.prova)} · dadi ${t.dadi.join(', ')} · ${t.successi} successi su ${t.difficolta} · <b>${t.riuscita ? 'RIUSCITA' : 'FALLIMENTO'}</b></section>` : ''}
-      <section class="log" id="log"></section>`
-    return disegnaLog()
-  }
-  if (vista === 'tablet') {
-    el('#titolo').textContent = 'PARLA COL MASTER'
-    if (el('#ptt')) { el('#trascr').textContent = trascrizione; return disegnaLog() }
-    app.innerHTML = `
-      <button id="ptt" aria-label="Tieni premuto per parlare">Tieni premuto e parla<br><small>(sul PC anche la barra spaziatrice)</small></button>
-      <p id="trascr" class="riga"></p><p id="errore"></p>
-      <section><h2>Oppure scrivi</h2><form id="scrivi" class="riga">
-        <input id="testo" style="flex:1" placeholder="Marco apre la porta mentre Giulio…" aria-label="Azione scritta">
-        <button>Invia</button></form></section>
-      <section class="log" id="log"></section>`
-    pttSetup()
-    el('#scrivi').onsubmit = (e) => { e.preventDefault(); invia({ type: 'azione', testo: el('#testo').value }); el('#testo').value = '' }
-    return disegnaLog()
-  }
-  // companion: non ridisegnare mentre si scrivono i dadi, o l'input si svuota
-  if (document.activeElement?.tagName === 'INPUT' && app.contains(document.activeElement)) return disegnaLog()
-  const p = stato.personaggi.find((x) => x.nome === mio())
-  if (!p) {
-    el('#titolo').textContent = 'CHI SEI?'
-    app.innerHTML = `<section class="scelta">${stato.personaggi.map((x) =>
-      `<button data-pg="${esc(x.nome)}">${esc(x.nome)} (${esc(x.giocatore)})</button>`).join('')}</section>`
-    app.querySelectorAll('[data-pg]').forEach((b) => (b.onclick = () => { localStorage.setItem('pg', b.dataset.pg); disegna() }))
+  const primoBloccato = PASSI.findIndex((p) => p.ok())
+  document.getElementById('nav').innerHTML = PASSI.map((p, i) =>
+    `<button data-vai="${i}" ${i === S.passo ? 'aria-current="step"' : ''} ${primoBloccato >= 0 && i > primoBloccato ? 'disabled' : ''}>${i + 1}. ${p.titolo}</button>`).join('')
+  PASSI[S.passo].disegna()
+  aggiornaErrore()
+  document.getElementById('indietro').disabled = S.passo === 0
+}
+document.getElementById('nav').onclick = (e) => { const b = e.target.closest('[data-vai]'); if (b && !b.disabled) vaiA(Number(b.dataset.vai)) }
+document.getElementById('avanti').onclick = () => vaiA(S.passo + 1)
+document.getElementById('indietro').onclick = () => vaiA(S.passo - 1)
+// Tutti i pulsanti con data-azione passano da qui; i campi di testo salvano senza ridisegnare (il focus resta).
+app.addEventListener('click', (e) => { if (e.target.classList.contains('velo')) { modale = false; disegna(); return }
+  const b = e.target.closest('[data-azione]'); if (b && !b.disabled && b.getAttribute('aria-disabled') !== 'true') { AZIONI[b.dataset.azione](b.dataset.v, b); salva(); disegna() } })
+app.addEventListener('input', (e) => {
+  const f = e.target.dataset.campo; if (!f) return
+  if (e.target.dataset.parole) { const v = e.target.value.replace(/^\s+/, '').split(/\s+/).slice(0, Number(e.target.dataset.parole)).join(' '); if (v !== e.target.value) e.target.value = v }
+  imposta(f, e.target.value)
+  if (f.startsWith('altro.')) { const k = f.slice(6); if (!gruppo(k)?.[3]) { S.aspetto[k] = ''; app.querySelectorAll(`[data-gruppo="${k}"] button`).forEach((b) => b.setAttribute('aria-pressed', 'false')) } }
+  salva(); aggiornaErrore()
+})
+app.addEventListener('change', (e) => { const f = e.target.dataset.scelta; if (f == null) return; AZIONI.scelta(f + '|' + e.target.value); salva(); disegna() })
+function imposta(campo, v) { const [a, b] = campo.split('.'); if (b == null) S[a] = v; else S[a][b] = v }
+const gruppo = (k) => ASPETTO[O().tipo].find((g) => g[0] === k)
+
+const AZIONI = {
+  vista: (v) => { S.vista = v; scrollTo(0, 0) },
+  origine: (v) => {
+    if (S.origine === v) return
+    if (S.origine && (S.tag.length || S.corredo) && !confirm('Cambiando origine perdi le scelte fatte negli altri passi. Continuare?')) return
+    Object.assign(S, { origine: v, tratti: [], special: base(v), dotato: [], tag: [], tagOrigine: '', punti: {}, perk: [], corredo: '', scelte: {}, tiri: {}, aspetto: {}, altro: {} })
+  },
+  tratto: (v) => { S.tratti = S.tratti.includes(v) ? S.tratti.filter((x) => x !== v) : S.tratti.length < 2 ? [...S.tratti, v] : S.tratti; if (!S.tratti.includes('Dotato')) S.dotato = []
+    if (!S.tratti.includes('Istruito')) S.tag = S.tag.slice(0, 3); S.perk = S.perk.slice(0, quantiPerk()) },
+  piu: (l) => { if (S.special[l] < maxSpecial(l) && puntiSpecial() > 0) S.special[l]++ },
+  modello: (v) => { const b = base(S.origine); v.split(',').map(Number).forEach((x, i) => { const l = LETTERE[i]; S.special[l] = Math.min(maxSpecial(l), x + b[l] - 5) }) },
+  meno: (l) => { if (S.special[l] > 4) S.special[l]-- },
+  dotato: (l) => { S.dotato = S.dotato.includes(l) ? S.dotato.filter((x) => x !== l) : S.dotato.length < 2 ? [...S.dotato, l] : S.dotato },
+  tag: (a) => { if (S.tag.includes(a)) { S.tag = S.tag.filter((x) => x !== a); S.punti[a] = Math.min(S.punti[a] ?? 0, 3) } else if (S.tag.length < quanteTag()) { S.tag.push(a); S.punti[a] = Math.min(S.punti[a] ?? 0, 1) } },
+  apiu: (a) => { if (grado(a) < 3 && puntiAbilita() > 0) S.punti[a] = (S.punti[a] ?? 0) + 1 },
+  ameno: (a) => { if ((S.punti[a] ?? 0) > 0) S.punti[a]-- },
+  perk: (v) => { S.perk = S.perk.includes(v) ? S.perk.filter((x) => x !== v) : S.perk.length < quantiPerk() ? [...S.perk, v] : quantiPerk() === 1 ? [v] : S.perk },
+  vedova: (v) => { S.vedova = v },
+  modale: (v) => { modale = Boolean(v) },
+  tagOrigine: (a) => { S.tagOrigine = a; S.punti[a] = Math.min(S.punti[a] ?? 0, 1); modale = false },
+  corredo: (v) => { if (S.corredo !== v) { S.corredo = v; S.scelte = {}; S.tiri = {}; S.ninnolo = '' } },
+  scelta: (v) => {
+    const [k, j] = v.split('|')
+    if (k === '__ninnolo') { S.ninnolo = j; return }
+    if (j === '') delete S.scelte[k]; else S.scelte[k] = /^\d+$/.test(j) ? Number(j) : j
+    for (const t of Object.keys(S.tiri)) if (t.startsWith(k + '.')) delete S.tiri[t]
+  },
+  tiraNinnolo: () => { S.ninnolo = NINNOLI[Math.floor(Math.random() * 20)] },
+  aspetto: (v) => { const [k, x] = v.split('|'); const g = gruppo(k)
+    if (g[3]) { const a = S.aspetto[k] ?? []; S.aspetto[k] = a.includes(x) ? a.filter((y) => y !== x) : [...a, x] }
+    else { S.aspetto[k] = S.aspetto[k] === x ? '' : x; S.altro[k] = '' }
+    if (S.aspetto.genere === 'donna' && S.aspetto.viso) S.aspetto.viso = S.aspetto.viso.filter((y) => !SOLO_UOMO.includes(y)) },
+  ricomincia: () => { if (confirm('Cancellare tutto e ricominciare da capo?')) { S = nuovo() } },
+  invia: () => invia(),
+  scarica: () => scarica(),
+}
+
+// ── 1. Origine ───────────────────────────────────────────────────────
+// Figure "nude" di base: Vault e Confraternita hanno la versione uomo e donna, scelta dal genere nella Descrizione.
+const figura = (o) => `img/base/${o.img}${['vault', 'confraternita'].includes(o.img) ? (S.aspetto.genere === 'donna' ? '-donna' : '-uomo') : ''}.webp`
+function passoOrigine() {
+  const k = S.vista, o = ORIGINI[k]
+  if (!o) {
+    app.innerHTML = `<h1>Origine</h1><div class="griglia origini">${Object.entries(ORIGINI).map(([k, o]) =>
+      `<button class="carta" data-azione="vista" data-v="${esc(k)}" aria-pressed="${S.origine === k}">
+        <img class="img" src="${figura(o)}" alt=""><h3>${esc(o.nome)}</h3></button>`).join('')}</div>`
     return
   }
-  el('#titolo').textContent = p.nome.toUpperCase()
-  const miei = stato.tiri_in_attesa.filter((t) => t.personaggio === p.nome)
-  app.innerHTML = `
-    ${miei.map((t) => schedaTiro(t, p)).join('')}
-    <p id="errore"></p>
-    <section><h2>Punti ferita</h2><div class="riga">
-      <button class="sec" data-pf="-1" aria-label="Togli un PF">−</button>
-      <div class="barra"><i style="width:${100 * p.pf / p.pf_max_eff}%"></i></div>
-      <b>${p.pf}/${p.pf_max_eff}</b>${p.rad ? ` <small>☢ ${p.rad} rad</small>` : ''}${p.ben_riposato ? ' <small>ben riposato</small>' : ''}
-      <button class="sec" data-pf="1" aria-label="Aggiungi un PF">+</button></div></section>
-    <section><h2>S.P.E.C.I.A.L.</h2><div class="special">${Object.entries(p.SPECIAL).map(([k, v]) => `<div><small>${k}</small>${v}</div>`).join('')}</div></section>
-    <section><h2>Abilità</h2>${Object.entries(p.abilita).map(([k, a]) => `${esc(k)} ${a.grado}${a.tag ? ' ★' : ''}`).join(' · ')}</section>
-    ${p.ferite.length ? `<section><h2>Ferite</h2>${p.ferite.map((f) => `<b>${esc(f.luogo)}</b>: ${f.medicata ? 'medicata' : esc(f.effetto)}`).join('<br>')}</section>` : ''}
-    ${p.origine || p.tratti?.length || p.perk?.length ? `<section><h2>Origine, tratti e perk</h2>${[p.origine, ...(p.tratti ?? []), ...(p.perk ?? [])].filter(Boolean).map(esc).join(' · ')}</section>` : ''}
-    ${p.sostanze_attive?.length ? `<section><h2>Sostanze in corpo</h2>${p.sostanze_attive.map(esc).join(' · ')}</section>` : ''}
-    <section><h2>Armatura · RD fisica/energia/radiazioni</h2>${[].concat(p.armatura).map(esc).join(', ') || 'niente'}
-      <p>${Object.entries(p.rd).map(([z, r]) => `${esc(z)} ${r.join('/')}`).join(' · ')}</p>
-      <p>RD veleno: ${p.immune_veleni ? 'immune' : 0}</p></section>
-    <section><h2>Difesa e Fortuna</h2>Difesa ${(p.SPECIAL.A >= 9 ? 2 : 1) + (p.difesa_extra ?? 0)} · punti Fortuna ${p.fortuna}/${p.fortuna_max}</section>
-    <section><h2>Inventario · ${p.tappi} tappi</h2>${p.inventario.map(esc).join(', ') || 'vuoto'}
-      ${Object.keys(p.munizioni).length ? `<p>Munizioni: ${Object.entries(p.munizioni).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</p>` : ''}</section>
-    <section><h2>AP del gruppo</h2><div class="riga">
-      <button class="sec" data-ap="-1" aria-label="Togli un AP">−</button> <b>${stato.ap_gruppo}/6</b>${stato.ap_gruppo > 6 ? ' <small>oltre 6: spendeteli subito o si perdono</small>' : ''}
-      <button class="sec" data-ap="1" aria-label="Aggiungi un AP">+</button></div></section>
-    <section class="log" id="log"></section>
-    <button class="sec" id="cambia">Cambia personaggio</button>`
-  app.querySelectorAll('[data-tiro]').forEach((f) => (f.onsubmit = (e) => {
-    e.preventDefault(); invia({ type: 'tiro', id: f.dataset.tiro, dadi: [...f.querySelectorAll('input')].map((i) => Number(i.value)) })
-  }))
-  app.querySelectorAll('[data-auto]').forEach((b) => (b.onclick = () => invia({ type: 'tiro', id: b.dataset.auto, dadi: [] })))
-  app.querySelectorAll('[data-piu-master]').forEach((b) => (b.onclick = () => invia({ type: 'tiro_ap', id: b.dataset.piuMaster, al_master: true })))
-  app.querySelectorAll('[data-piu]').forEach((b) => (b.onclick = () => invia({ type: 'tiro_ap', id: b.dataset.piu })))
-  app.querySelectorAll('[data-fortuna]').forEach((b) => (b.onclick = () => {
-    const [id, i] = b.dataset.fortuna.split(':')
-    invia({ type: 'tiro_fortuna', id, indici: [Number(i)] })
-  }))
-  app.querySelectorAll('[data-conferma]').forEach((b) => (b.onclick = () => invia({ type: 'tiro_conferma', id: b.dataset.conferma })))
-  app.querySelectorAll('[data-pf]').forEach((b) => (b.onclick = () =>
-    invia({ type: 'correggi', personaggio: p.nome, campo: 'pf', valore: Math.max(0, Math.min(p.pf_max_eff, p.pf + Number(b.dataset.pf))) })))
-  app.querySelectorAll('[data-ap]').forEach((b) => (b.onclick = () =>
-    invia({ type: 'correggi', campo: 'ap_gruppo', valore: Math.max(0, Math.min(Math.max(6, stato.ap_gruppo), stato.ap_gruppo + Number(b.dataset.ap))) })))
-  el('#cambia').onclick = () => { localStorage.removeItem('pg'); disegna() }
-  disegnaLog()
+  const scelta = S.origine === k
+  app.innerHTML = `<button class="torna" data-azione="vista" data-v="">← Tutte le origini</button><br>
+    <h1>${esc(o.nome)}</h1>
+    <img class="figura" src="${figura(o)}" alt="">
+    ${o.testo.map((p) => `<p>${esc(p)}</p>`).join('')}
+    <h2>Giocalo se…</h2><ul class="quadri">${o.giocalo.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>
+    ${o.tratto ? `<div class="tratto"><h3>Tratto: ${esc(o.tratto[0])}</h3>${o.tratto.slice(1).map((p) => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
+    ${o.dicono.length ? `<h2>Cosa dicono di te</h2>${o.dicono.map(([q, chi]) => `<blockquote>«${esc(q)}»<small>— ${esc(chi)}</small></blockquote>`).join('')}` : ''}
+    <button class="bottone largo ${scelta ? 'sec' : 'giallo'}" data-azione="origine" data-v="${esc(k)}" ${scelta ? 'disabled' : ''}>${scelta ? '✓ La tua origine' : `Scegli: ${esc(o.nome)}`}</button>
+    ${scelta && sopravvissuto() ? `<h2>Tratti: scegline due</h2><p>Oppure uno solo e prendi un perk in più.</p>
+      <div class="griglia">${TRATTI.map(([n, v, p]) => `<button class="carta" data-azione="tratto" data-v="${esc(n)}" aria-pressed="${S.tratti.includes(n)}"
+        ${!S.tratti.includes(n) && S.tratti.length >= 2 ? 'aria-disabled="true"' : ''}><h3>${esc(n)}</h3><span>+ ${esc(v)}</span><small>− ${esc(p)}</small></button>`).join('')}</div>` : ''}`
 }
 
-// Scheda del tiro: prima AP per dadi extra e dadi (veri o dell'app), poi anteprima con Fortuna e conferma.
-function schedaTiro(t, p) {
-  const testa = `<h2>Tiro richiesto</h2><p>${esc(t.prova)} · bersaglio ${t.bersaglio}${t.tag ? `, critico ≤ ${t.grado}` : ''} (e sempre con l'1) · difficoltà ${t.difficolta}${t.complicazioneDa < 20 ? ` · complicazione da ${t.complicazioneDa}` : ''}</p>`
-  if (!t.dadi) {
-    const n = 2 + t.extra
-    return `<section class="tiro-attesa">${testa}
-      <p class="riga"><button type="button" class="sec" data-piu="${t.id}" ${t.extra >= 3 ? 'disabled' : ''}>+1 dado (${t.extra + 1} AP)</button>
-        ${stato.ap_gruppo > 0 ? `<button type="button" class="sec" data-piu-master="${t.id}" ${t.extra >= 3 ? 'disabled' : ''}>+1 dado (${t.extra + 1} AP al master)</button>` : ''}
-        <span>${n} dadi · AP del gruppo: ${stato.ap_gruppo}${stato.ap_gruppo < t.extra + 1 ? ' (quelli che mancano li prende il master)' : ''}</span></p>
-      <form class="riga" data-tiro="${t.id}">
-        ${Array.from({ length: n }, (_, i) => `<input inputmode="numeric" aria-label="Dado ${i + 1}" required>`).join(' ')}
-        <button>Invia dadi</button> <button type="button" class="sec" data-auto="${t.id}">Tira l'app</button></form></section>`
+// ── 2. S.P.E.C.I.A.L. ────────────────────────────────────────────────
+function passoSpecial() {
+  const p = puntiSpecial(), fin = special(), sm = S.origine === 'supermutante'
+  app.innerHTML = `<h1>S.P.E.C.I.A.L.</h1>
+    <p>Sono i sette attributi del personaggio e vanno da 4 a 10. Partono tutti da 5 (salvo modifiche dell'origine) e hai 5 punti da aggiungere dove vuoi; puoi abbassare uno o più attributi a 4: ognuno ti dà un punto in più.${sm ? ' Da supermutante STR ed END partono da 7 e arrivano a 12, INT e CHA non superano 6.' : ''}</p>
+    <p>Se non sai da dove partire, usa un esempio pronto e poi sposta i punti:</p>
+    <div class="scelte">${[['Tiratore', '5,8,6,4,5,8,4'], ['Corpo a corpo', '9,5,8,4,5,5,4'], ['Medico, tecnico', '4,7,5,5,9,5,5'], ['Diplomatico', '4,6,5,9,7,4,5']].map(([n, v]) =>
+      `<button data-azione="modello" data-v="${v}">${n}</button>`).join('')}</div>
+    <div class="contatore ${p === 0 ? 'ok' : ''}">Punti: <b>${p}</b></div>
+    ${LETTERE.map((l) => `<div class="sp"><span class="lettera">${INIZIALE[l]}</span>
+      <div class="nome"><b>${SIGLA[l]}</b> · ${NOMI_SPECIAL[l]}<small>${USO_SPECIAL[l]}</small></div>
+      <button class="tondo" data-azione="meno" data-v="${l}" aria-label="Togli un punto a ${NOMI_SPECIAL[l]}" ${S.special[l] <= 4 ? 'disabled' : ''}>−</button>
+      <span class="num">${fin[l]}</span>
+      <button class="tondo" data-azione="piu" data-v="${l}" aria-label="Aggiungi un punto a ${NOMI_SPECIAL[l]}" ${S.special[l] >= maxSpecial(l) || p <= 0 ? 'disabled' : ''}>+</button></div>`).join('')}
+    ${haTratto('Dotato') ? `<h2>Dotato: +1 a due attributi</h2><div class="scelte">${LETTERE.map((l) =>
+      `<button data-azione="dotato" data-v="${l}" aria-pressed="${S.dotato.includes(l)}">${SIGLA[l]}</button>`).join('')}</div>` : ''}`
+}
+
+// ── 3. Abilità ───────────────────────────────────────────────────────
+function passoAbilita() {
+  const p = puntiAbilita(), fin = special(), to = tagOrigine()
+  const sceltaOrigine = S.origine === 'abitante del vault' ? ABILITA.map((a) => a[0]) : S.origine === "confraternita d'acciaio" ? ['Armi a energia', 'Scienza', 'Riparare'] : null
+  app.innerHTML = `<h1>Abilità</h1>
+    <p>Scegli ${quanteTag()} abilità Tag (specialità): partono dal grado 2. Poi distribuisci ${9 + fin.I} punti. Massimo grado 3.</p>
+    ${sceltaOrigine ? `<label>Tag d'origine</label><button class="carta mini" data-azione="modale" data-v="1">${S.tagOrigine
+      ? `<img src="img/abilita/${ABILITA.find((x) => x[0] === S.tagOrigine)[3]}.webp" alt=""><h3>${esc(S.tagOrigine)}</h3>` : '<h3>Scegli…</h3>'}</button>` : ''}
+    ${sceltaOrigine && modale ? `<div class="velo"><div class="modale"><h3>Tag d'origine</h3>
+      <div class="griglia">${ABILITA.filter(([a]) => sceltaOrigine.includes(a) && !S.tag.includes(a)).map(([a, , , img]) =>
+        `<button class="carta" data-azione="tagOrigine" data-v="${esc(a)}" aria-pressed="${S.tagOrigine === a}"><img src="img/abilita/${img}.webp" alt="">${esc(a)}</button>`).join('')}</div>
+      <p><button class="bottone sec piccolo" data-azione="modale" data-v="">Chiudi</button></p></div></div>` : ''}
+    <div class="contatore ${p === 0 && S.tag.length === quanteTag() ? 'ok' : ''}">Tag: <b>${S.tag.length}/${quanteTag()}</b> · Punti: <b>${p}</b></div>
+    <div class="griglia">${[...ABILITA].sort((x, y) => (y[0] === to) - (x[0] === to)).map(([a, l, d, img]) => { const g = grado(a), fisso = a === to, on = S.tag.includes(a) || fisso
+      return `<div class="carta ${on ? 'on' : ''}">
+        <img class="img" src="img/abilita/${img}.webp" alt="" loading="lazy"><h3>${esc(a)}</h3><span class="sigla">${SIGLA[l]} · bersaglio ${fin[l] + g}</span>
+        <small>${esc(d)}</small>
+        <div class="fondo"><button class="pill" data-azione="tag" data-v="${esc(a)}" aria-pressed="${on}" ${fisso || (!on && S.tag.length >= quanteTag()) ? 'disabled' : ''}>${fisso ? '★ Tag d\'origine' : '★ Tag'}</button>
+        <div class="ctrl"><button class="tondo" data-azione="ameno" data-v="${esc(a)}" aria-label="Togli un punto a ${esc(a)}" ${(S.punti[a] ?? 0) === 0 ? 'disabled' : ''}>−</button>
+        <span class="num">${g}</span><button class="tondo" data-azione="apiu" data-v="${esc(a)}" aria-label="Aggiungi un punto a ${esc(a)}" ${g >= 3 || p <= 0 ? 'disabled' : ''}>+</button></div></div></div>` }).join('')}</div>`
+}
+
+// ── 4. Perk ──────────────────────────────────────────────────────────
+function passoPerk() {
+  const fin = special()
+  app.innerHTML = `<h1>Perk</h1><p>I perk sono talenti particolari. Puoi sceglierne ${quantiPerk() === 1 ? 'uno solo' : 'due'}, purché i tuoi attributi raggiungano il requisito indicato.</p>
+    <div class="griglia">${PERK.map(([n, img, req, t]) => { const ok = perkOk(req)
+      return `<button class="carta" data-azione="perk" data-v="${esc(n)}" aria-pressed="${S.perk.includes(n)}" ${ok ? '' : 'aria-disabled="true"'}>
+      <img class="img" src="img/perk/${img}.webp" alt="" loading="lazy"><h3>${esc(n)}</h3>
+      <span class="req ${ok ? '' : 'no'}">${Object.entries(req).map(([l, v]) => `${SIGLA[l]} ${v}`).join(' · ')}${ok ? '' : ` (hai ${Object.keys(req).map((l) => fin[l]).join(', ')})`}</span>
+      <small>${esc(t)}</small></button>` }).join('')}</div>
+    ${S.perk.includes('Vedova nera / Rubacuori') ? `<h2>Vedova nera / Rubacuori</h2><div class="scelte">${['uomini', 'donne'].map((x) =>
+      `<button data-azione="vedova" data-v="${x}" aria-pressed="${S.vedova === x}">${cap(x)}</button>`).join('')}</div>` : ''}`
+}
+
+// ── 5. Statistiche ───────────────────────────────────────────────────
+function passoStatistiche() {
+  const f = special()
+  const riga = (et, val, calcolo, serve) => `<div class="campo statistica"><span class="et" style="grid-column:1/-1">${et}</span>
+    <span class="val">${val}</span><p><b>${calcolo}</b></p><p>${serve}</p></div>`
+  app.innerHTML = `<h1>Statistiche</h1>
+    <p>Le statistiche si ricavano dagli attributi con poche somme: i conti li ha già fatti la pagina. Ecco le tue e a cosa servono.</p>
+    <div class="scheda">
+    ${riga('Punti ferita', f.E + f.L, `END ${f.E} + LCK ${f.L}`, 'Quanti danni reggi prima di cadere.')}
+    ${riga('Difesa', f.A >= 9 ? 2 : 1, `1, oppure 2 con AGI 9 o più (hai ${f.A})`, 'La difficoltà per chi ti attacca.')}
+    ${riga('Iniziativa', f.P + f.A, `PER ${f.P} + AGI ${f.A}`, 'L\'ordine dei turni in combattimento: chi ha di più agisce prima.')}
+    ${riga('Bonus in mischia', `+${bonusMischia(f)} d6`, `STR ${f.F}: 7–8 dà +1 d6, 9–10 +2 d6, 11 o più +3 d6${haTratto('Mano pesante') ? '; +1 d6 da Mano pesante' : ''}`, 'Dadi di danno in più negli attacchi in mischia e senz\'armi.')}
+    ${riga('Punti Fortuna', puntiFortuna(f), `Pari a LCK ${f.L}${haTratto('Dotato') ? ', meno 1 per Dotato' : ''}`, 'Si spendono per ritirare un dado o cambiare le cose a tuo favore.')}
+    ${riga('Resistenza ai danni', 'RD', 'Data dall\'armatura e dai perk: dipende da cosa indossi', 'Si toglie dai danni nel punto colpito. È di quattro tipi: fisica, contro proiettili e lame; energia, contro laser e plasma; radiazioni; veleno, da cui quasi nessuna armatura protegge. Senza armatura valgono tutte 0.')}
+    </div>`
+}
+
+// ── 6. Equipaggiamento ───────────────────────────────────────────────
+function rigaHtml(r, conAbil) {
+  let nome
+  if (r.scelta) nome = `<select data-scelta="${esc(r.scelta)}"><option value="">${esc(r.v.l)}…</option>${r.v.opz.map((o, j) =>
+    `<option value="${j}" ${S.scelte[r.scelta] === j ? 'selected' : ''}>${esc(o.l)}</option>`).join('')}</select>`
+  else if (r.tipi?.length > 1) nome = `<select data-scelta="${esc(r.k)}">${r.tipi.map((t) => `<option value="${esc(t)}" ${r.t === t ? 'selected' : ''}>Colpi ${esc(t)}</option>`).join('')}</select>`
+  else nome = esc(r.l)
+  return `<tr>${conAbil ? `<td class="abil">${esc(r.sez)}</td>` : ''}<td>${nome}</td><td class="destra">${esc(r.extra)}</td></tr>`
+}
+function passoEquip() {
+  if (!S.corredo) {
+    app.innerHTML = `<h1>Equipaggiamento</h1><div class="griglia">${O().corredi.map((k) => `<button class="carta" data-azione="corredo" data-v="${k}">
+      <h3>${esc(CORREDI[k][0])}</h3><small>${esc(CORREDI[k][1])}</small></button>`).join('')}</div>`
+    return
   }
-  const r = t.anteprima
-  const gratis = t.ritiri_gratis > 0
-  const puo = gratis || p.fortuna > 0
-  const ritirati = t.ritirati ?? []
-  return `<section class="tiro-attesa">${testa}
-    <p class="riga">${t.dadi.map((d, i) => puo && !ritirati.includes(i)
-      ? `<button type="button" class="sec dado" data-fortuna="${t.id}:${i}" aria-label="Dado ${d}: tocca per ritirarlo">${d}</button>`
-      : `<b style="font-size:1.4em">${d}</b>`).join(' ')}</p>
-    <p>${r.successi} successi · <b>${r.riuscita ? 'RIUSCITA' : 'FALLIMENTO'}</b>${r.complicazioni ? ' · complicazione!' : ''}</p>
-    ${puo ? `<p><small>Tocca un dado per ritirarlo: ${gratis ? 'gratis' : `1 punto Fortuna (ne hai ${p.fortuna})`}. Ogni dado si ritira una volta sola.</small></p>` : ''}
-    <button data-conferma="${t.id}">Conferma il tiro</button></section>`
+  const eq = equipaggiamento(), [nome, descr] = CORREDI[S.corredo]
+  const tag = eq.righe.filter((r) => r.sez)
+  app.innerHTML = `<h1>Equipaggiamento</h1>
+    <div class="carta aperta on"><div class="testa"><div><h3>${esc(nome)}</h3><small>${esc(descr)}</small></div>
+      <button class="bottone sec piccolo" data-azione="corredo" data-v="">Cambia</button></div>
+      <table>${eq.righe.filter((r) => !r.sez).map((r) => rigaHtml(r)).join('')}</table></div>
+    ${tag.length ? `<div class="box"><h3>Abilità Tag</h3><table>${tag.map((r) => rigaHtml(r, true)).join('')}</table></div>` : ''}
+    ${eq.ninnolo ? `<div class="box"><h3>Ninnolo</h3><p><small>Una volta per avventura, lontano dai combattimenti, guardalo e recuperi 1 punto Fortuna.</small></p>
+      <div class="riga"><select data-scelta="__ninnolo"><option value="">—</option>${NINNOLI.map((n) => `<option ${S.ninnolo === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      <button class="bottone sec piccolo" data-azione="tiraNinnolo">Tira d20</button></div></div>` : ''}`
 }
 
-// Push-to-talk. Nel tablet registra l'app Android (window.JarvisMic, WAV 16 kHz). Nel browser serve un contesto
-// sicuro: sul PC http://localhost:8800/tablet va bene; su un telefono in http il browser nega il microfono.
-let mic = window.JarvisMic ?? null
-async function micBrowser() {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } })
-  const ctx = new AudioContext({ sampleRate: 16000 })
-  const proc = ctx.createScriptProcessor(4096, 1, 1) // shortcut: API deprecata ma ovunque disponibile; AudioWorklet se un giorno sparisce
-  let pezzi = [], rec = false
-  proc.onaudioprocess = (e) => { if (rec) pezzi.push(new Float32Array(e.inputBuffer.getChannelData(0))) }
-  ctx.createMediaStreamSource(stream).connect(proc); proc.connect(ctx.destination)
+// ── 7. Personaggio ───────────────────────────────────────────────────
+function passoPersonaggio() {
+  app.innerHTML = `<h1>Personaggio</h1>
+    <div class="due"><div><label for="n">Nome</label><input type="text" id="n" data-campo="nome" value="${esc(S.nome)}" maxlength="40"></div>
+      <div><label for="g">Giocatore</label><input type="text" id="g" data-campo="giocatore" value="${esc(S.giocatore)}" maxlength="40"></div></div>
+    <h2>Descrizione</h2>
+    ${ASPETTO[O().tipo].map(([k, l, opz, multi]) => { const v = S.aspetto[k]
+      return `<label>${esc(l)}</label><div class="scelte" data-gruppo="${k}">${opz.map((x) =>
+        `<button data-azione="aspetto" data-v="${k}|${esc(x)}" aria-pressed="${multi ? (v ?? []).includes(x) : v === x}">${esc(x)}</button>`).filter((b, i) => !(S.aspetto.genere === 'donna' && SOLO_UOMO.includes(opz[i]))).join('')}
+        <input type="text" data-campo="altro.${k}" data-parole="3" maxlength="40" placeholder="altro" aria-label="${esc(l)}: altro" value="${esc(S.altro[k])}"></div>` }).join('')}
+    <label for="segni">Segni particolari</label><input type="text" id="segni" data-campo="segni" value="${esc(S.segni)}" maxlength="80">
+    <h2>Background</h2>
+    ${O().domande.map((d, i) => `<label for="r${i}">${esc(d)}</label><textarea id="r${i}" data-campo="risposte.${i}" maxlength="400">${esc(S.risposte[i])}</textarea>`).join('')}
+    <label for="ex">Altro</label><textarea id="ex" data-campo="extra" maxlength="600">${esc(S.extra)}</textarea>`
+}
+/** Descrizione finale: per ogni voce la scelta, o il testo libero. */
+function descrizione() {
+  return Object.fromEntries(ASPETTO[O().tipo].map(([k, , , multi]) => {
+    const libero = (S.altro[k] ?? '').trim()
+    return [k, multi ? [...(S.aspetto[k] ?? []), libero].filter(Boolean) : libero || S.aspetto[k] || '']
+  }).filter(([, v]) => v.length))
+}
+
+/** Prompt per il ritratto (in inglese: i generatori lo seguono meglio), da usare con l'immagine base dell'origine. */
+const IN_INGLESE = { genere: 'gender', eta: 'age', corporatura: 'build', capelli: 'hair', colore: 'hair color', viso: 'face', testa: 'headwear',
+  espressione: 'expression', vernice: 'paint', stato: 'condition', accessori: 'accessories' }
+function promptRitratto(eq) {
+  const t = O().tipo, d = descrizione()
+  const pulisci = (s) => String(s ?? '').replace(/[^\p{L}\p{N} ,.'-]/gu, '').slice(0, 80)
+  const corpo = Object.entries(d).map(([k, v]) => `${IN_INGLESE[k]}: ${pulisci([v].flat().join(', '))}`).join('; ')
+  const bracci = eq.inventario.filter((o) => o.startsWith('braccio')).map((o) => o.replace('braccio ', '')).join(', ')
+  const arma = eq.inventario.find((o) => /pistola|fucile|revolver/.test(o)) ?? eq.inventario.find((o) => /machete|mazza|tubo|coltello|manganello|asse|stecca|smontagomme|chiave|mattarello|tirapugni/.test(o))
+  return `Using the attached base figure of a ${O().nome} (Italian origin name), keep the exact same pose, proportions, framing, background and art style ` +
+    `(expressive painterly gouache, loose visible brushstrokes, raw imperfect hand-painted textures, no line art, retro-futuristic post-apocalyptic). ` +
+    `Character details (Italian words): ${corpo || 'as in the base figure'}${t === 'robot' ? `; arms: ${bracci}` : ''}. ` +
+    (t !== 'robot' ? `Wearing: ${eq.armatura.join(', ')}. ` : '') + (arma && t !== 'robot' ? `Holding: ${arma}. ` : '') +
+    (S.segni.trim() ? `Distinctive marks: ${pulisci(S.segni)}. ` : '') + 'Full body, 2:3 portrait, no text, no logos.'
+}
+
+function personaggio() {
+  const f = special(), eq = equipaggiamento()
+  const abilita = Object.fromEntries(ABILITA.map(([a]) => [a, { grado: grado(a), tag: tutteTag().includes(a) }]).filter(([, v]) => v.grado > 0 || v.tag))
+  const tratti = sopravvissuto() ? [...S.tratti] : [cap(O().tratto[0])]
   return {
-    start() { pezzi = []; rec = true; ctx.resume(); return true },
-    stop() {
-      rec = false
-      const n = pezzi.reduce((a, p) => a + p.length, 0)
-      if (n < 8000) return '' // meno di mezzo secondo: un tocco, non una frase
-      const buf = new DataView(new ArrayBuffer(44 + n * 2))
-      const str = (o, t) => [...t].forEach((c, i) => buf.setUint8(o + i, c.charCodeAt(0)))
-      str(0, 'RIFF'); buf.setUint32(4, 36 + n * 2, true); str(8, 'WAVEfmt '); buf.setUint32(16, 16, true)
-      buf.setUint16(20, 1, true); buf.setUint16(22, 1, true); buf.setUint32(24, 16000, true); buf.setUint32(28, 32000, true)
-      buf.setUint16(32, 2, true); buf.setUint16(34, 16, true); str(36, 'data'); buf.setUint32(40, n * 2, true)
-      let o = 44
-      for (const p of pezzi) for (const v of p) { buf.setInt16(o, Math.max(-1, Math.min(1, v)) * 0x7fff, true); o += 2 }
-      let bin = ''; const u8 = new Uint8Array(buf.buffer)
-      for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode(...u8.subarray(i, i + 0x8000))
-      return btoa(bin)
+    versione: 1,
+    personaggio: {
+      giocatore: S.giocatore.trim(), nome: S.nome.trim(), SPECIAL: f, abilita, pf: f.E + f.L, pf_max: f.E + f.L, condizioni: [],
+      inventario: eq.inventario, tappi: eq.tappi, fortuna: puntiFortuna(f), armatura: eq.armatura, munizioni: eq.munizioni,
+      rad: 0, ferite: [], origine: S.origine, tratti, perk: S.perk.map((p) => (p.startsWith('Vedova') ? `Vedova nera / Rubacuori (${S.vedova})` : p)),
     },
+    extra: { corredo: CORREDI[S.corredo][0], ninnolo: S.ninnolo, aspetto: descrizione(), segni: S.segni.trim(), domande: O().domande, risposte: S.risposte,
+      altro: S.extra.trim(), ritratto_prompt: promptRitratto(eq) },
   }
+}
+const nomeFile = () => `pg-${(S.nome || 'personaggio').trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')}.json`
+function fileJson() { return new File([JSON.stringify(personaggio(), null, 2)], nomeFile(), { type: 'application/json' }) }
+function scarica() {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(fileJson()); a.download = nomeFile(); a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+}
+// Invio diretto via Web3Forms (la pagina è statica, non ha un server suo). Se fallisce, scarica il file.
+// La chiave è pubblica per costruzione: identifica solo la casella di destinazione.
+const CHIAVE_WEB3FORMS = 'b496edda-fad1-442c-b57c-bbb45ccb131a'
+async function invia() {
+  const b = document.querySelector('[data-azione=invia]'); b.disabled = true; b.textContent = 'Invio in corso…'
+  try {
+    const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ access_key: CHIAVE_WEB3FORMS, subject: `Personaggio: ${S.nome}`, from_name: 'Notte nella Zona', giocatore: S.giocatore, nome: S.nome,
+        file: nomeFile(), personaggio: JSON.stringify(personaggio(), null, 1) }) })
+    const j = await r.json().catch(() => ({}))
+    if (!r.ok || !j.success) throw new Error(j.message || r.status)
+    alert('Personaggio inviato al master!')
+  } catch {
+    scarica(); alert('Invio non riuscito: ho scaricato il file del personaggio, mandalo al master.')
+  }
+  b.disabled = false; b.textContent = 'Invia al master'
 }
 
-function pttSetup() {
-  const b = el('#ptt')
-  if (!mic && !window.isSecureContext) {
-    b.innerHTML = 'Microfono non disponibile qui.<br><small>Sul PC apri http://localhost:8800/tablet, oppure usa l\'app del tablet.</small>'
-    b.disabled = true; return
-  }
-  let premuto = false
-  const giu = async () => {
-    if (premuto) return
-    premuto = true
-    try { mic ??= await micBrowser() } catch (e) { el('#errore').textContent = 'Microfono negato: ' + e.message; premuto = false; return }
-    if (premuto && mic.start()) b.classList.add('rec')
-  }
-  const su = () => {
-    if (!premuto) return
-    premuto = false
-    if (!b.classList.contains('rec')) return
-    b.classList.remove('rec')
-    const wav = mic.stop()
-    if (wav) { el('#trascr').textContent = '…'; invia({ type: 'audio', wav }) }
-  }
-  b.addEventListener('pointerdown', (e) => { e.preventDefault(); giu() })
-  b.addEventListener('pointerup', su); b.addEventListener('pointercancel', su); b.addEventListener('pointerleave', su)
-  const libero = () => !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)
-  addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat && libero()) { e.preventDefault(); giu() } })
-  addEventListener('keyup', (e) => { if (e.code === 'Space' && libero()) { e.preventDefault(); su() } })
+// ── 8. Riepilogo, nello stile della scheda ───────────────────────────
+function passoRiepilogo() {
+  const pg = personaggio().personaggio, f = pg.SPECIAL, eq = equipaggiamento()
+  const campo = (et, val, cl = 's2', testo = true) => `<div class="campo ${cl}"><span class="et">${et}</span><span class="val ${testo ? 'testo' : ''}">${val === '' || val == null ? '—' : val}</span></div>`
+  // Il testo va a capo normalmente, ma i numeri restano attaccati alla parola vicina ("7 Forcine", "Pistola 10mm") e il "·" all'oggetto prima.
+  const incolla = (x) => esc(x).replace(/(\d+)\s+/g, '$1\u00a0').replace(/\s+(\d)/g, '\u00a0$1')
+  const sep = '\u00a0<span class="sep">·</span> '
+  const lista = (a) => a.map((x) => incolla(x.replace(/^(\d+\s+)?(\p{L})/u, (m, n, l) => (n ?? '') + l.toUpperCase()))).join(sep)
+  app.innerHTML = `<div class="titolo"><h1>Riepilogo</h1><span class="giocatore">${esc(pg.giocatore)}</span></div>
+    <div class="intestazione"><div>
+      ${campo('Nome', esc(pg.nome), '')}${campo('Origine', esc(O().nome), '')}
+      ${campo(sopravvissuto() ? 'Tratti' : 'Tratto', lista(pg.tratti), '')}${campo('Perk', lista(pg.perk), '')}</div>
+      <div class="ritratto"><img src="${figura(O())}" alt=""><small>creazione in corso…</small></div>
+    </div>
+    <div class="special7">${LETTERE.map((l) => `<div><span class="lettera">${INIZIALE[l]}</span><b>${f[l]}</b><small>${SIGLA[l]}</small></div>`).join('')}</div>
+    <div class="colonne">
+      <div><div class="campo" style="padding:0;overflow:hidden"><table class="tab-abil"><thead><tr><th>Tag</th><th>Abilità</th><th>Attr.</th><th>Grado</th></tr></thead><tbody>
+        ${ABILITA.map(([a, l]) => `<tr><td>${tutteTag().includes(a) ? '★' : ''}</td><td>${esc(a)}</td><td class="sigla">${SIGLA[l]}</td><td><b>${grado(a)}</b></td></tr>`).join('')}</tbody></table></div></div>
+      <div>
+        <div class="scheda">${campo('Punti ferita', pg.pf, 'n', false)}${campo('Radiazioni', 0, 'n', false)}
+          ${campo('Difesa', f.A >= 9 ? 2 : 1, 'n', false)}${campo('Iniziativa', f.P + f.A, 'n', false)}
+          ${campo('Bonus mischia', `+${bonusMischia(f)} d6`, 'n', false)}${campo('Punti Fortuna', pg.fortuna, 'n', false)}</div>
+        ${campo('Armatura', lista(eq.armatura), 's6')}
+        ${campo('Equipaggiamento', lista(eq.inventario.filter((o) => o !== (S.ninnolo || '').toLowerCase())), 's6')}
+        <div class="scheda">${campo('Munizioni', Object.entries(eq.munizioni).map(([t, n]) => incolla(`${n} colpi ${t}`)).join(sep), 'n')}${campo('Tappi', eq.tappi, 'n', false)}</div>
+        ${eq.ninnolo ? campo('Ninnolo', esc(cap(S.ninnolo)), 's6') : ''}
+      </div>
+    </div>
+    <button class="bottone giallo largo" data-azione="invia">Invia al master</button>
+    <p style="display:flex;gap:10px;justify-content:space-between"><button class="bottone sec piccolo" data-azione="scarica">Scarica il file</button>
+      <button class="bottone sec piccolo" data-azione="ricomincia">Ricomincia da capo</button></p>`
 }
+
+disegna()
 </script>
 </body>
 </html>
