@@ -732,16 +732,17 @@ function scarica() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(fileJson()); a.download = nomeFile(); a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 5000)
 }
-// Invio diretto via FormSubmit (la pagina è statica, non ha un server suo). Se fallisce, scarica il file.
-// Dopo l'attivazione, FormSubmit manda un indirizzo segreto da mettere qui al posto della mail.
-const DESTINATARIO = 'aledalcortivo@gmail.com'
+// Invio diretto via Web3Forms (la pagina è statica, non ha un server suo). Se fallisce, scarica il file.
+// La chiave è pubblica per costruzione: identifica solo la casella di destinazione.
+const CHIAVE_WEB3FORMS = 'b496edda-fad1-442c-b57c-bbb45ccb131a'
 async function invia() {
   const b = document.querySelector('[data-azione=invia]'); b.disabled = true; b.textContent = 'Invio in corso…'
   try {
-    const r = await fetch(`https://formsubmit.co/ajax/${DESTINATARIO}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ _subject: `Personaggio: ${S.nome}`, _template: 'box', giocatore: S.giocatore, nome: S.nome, file: nomeFile(), personaggio: JSON.stringify(personaggio(), null, 1) }) })
+    const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ access_key: CHIAVE_WEB3FORMS, subject: `Personaggio: ${S.nome}`, from_name: 'Notte nella Zona', giocatore: S.giocatore, nome: S.nome,
+        file: nomeFile(), personaggio: JSON.stringify(personaggio(), null, 1) }) })
     const j = await r.json().catch(() => ({}))
-    if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status)
+    if (!r.ok || !j.success) throw new Error(j.message || r.status)
     alert('Personaggio inviato al master!')
   } catch {
     scarica(); alert('Invio non riuscito: ho scaricato il file del personaggio, mandalo al master.')
