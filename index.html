@@ -360,7 +360,7 @@ const ASPETTO = {
     ['capelli', 'Capelli rimasti', ['nessuno', 'qualche ciuffo', 'parrucca']],
     ['testa', 'Accessori per la testa', ['cappello', 'bandana', 'occhiali', 'bende', 'sigaretta'], true],
     ['espressione', 'Espressione', ['ironica', 'torva', 'stanca', 'gentile', 'sospettosa']]],
-  supermutante: [['corporatura', 'Corporatura', ['enorme', 'gigantesca', 'tozza']], ['viso', 'Viso', ['cicatrici', 'denti rotti', 'pitture tribali'], true],
+  supermutante: [['genere', 'Genere', ['uomo', 'donna']], ['corporatura', 'Corporatura', ['enorme', 'gigantesca', 'tozza']], ['viso', 'Viso', ['cicatrici', 'denti rotti', 'pitture tribali'], true],
     ['testa', 'Accessori per la testa', ['occhiali', 'bandana', 'catene', 'cappello piccolo'], true],
     ['espressione', 'Espressione', ['bonaria', 'furiosa', 'pensierosa', 'timida', 'minacciosa']]],
   robot: [['vernice', 'Vernice', ['cromo', 'verde militare', 'bianco ospedale', 'rosso fuoco', 'azzurro']],
@@ -551,8 +551,8 @@ const AZIONI = {
 }
 
 // ── 1. Origine ───────────────────────────────────────────────────────
-// Figure "nude" di base: Vault e Confraternita hanno la versione uomo e donna, scelta dal genere nella Descrizione.
-const figura = (o) => `img/base/${o.img}${['vault', 'confraternita'].includes(o.img) ? (S.aspetto.genere === 'donna' ? '-donna' : '-uomo') : ''}.webp`
+// Figure di base frontali e neutre: ogni origine (tranne Mister Handy) ha anche la versione donna, scelta dal genere nella Descrizione.
+const figura = (o) => `img/base/${o.img}${o.img !== 'handy' && S.aspetto.genere === 'donna' ? '-donna' : ['vault', 'confraternita'].includes(o.img) ? '-uomo' : ''}.webp`
 function passoOrigine() {
   const k = S.vista, o = ORIGINI[k]
   if (!o) {
@@ -704,11 +704,17 @@ function promptRitratto(eq) {
   const corpo = Object.entries(d).map(([k, v]) => `${IN_INGLESE[k]}: ${pulisci([v].flat().join(', '))}`).join('; ')
   const bracci = eq.inventario.filter((o) => o.startsWith('braccio')).map((o) => o.replace('braccio ', '')).join(', ')
   const arma = eq.inventario.find((o) => /pistola|fucile|revolver/.test(o)) ?? eq.inventario.find((o) => /machete|mazza|tubo|coltello|manganello|asse|stecca|smontagomme|chiave|mattarello|tirapugni/.test(o))
-  return `Using the attached base figure of a ${O().nome} (Italian origin name), keep the exact same pose, proportions, framing, background and art style ` +
-    `(expressive painterly gouache, loose visible brushstrokes, raw imperfect hand-painted textures, no line art, retro-futuristic post-apocalyptic). ` +
+  // prompt PG di Perry (prompt-immagini.md); la figura base allegata dà corpo, viso e stile, la posa la sceglie il generatore
+  const chi = `a ${O().nome} (Italian origin name) from a retro-futuristic post-apocalyptic wasteland, based on the attached frontal base figure (same body type, face and style, new pose). ` +
     `Character details (Italian words): ${corpo || 'as in the base figure'}${t === 'robot' ? `; arms: ${bracci}` : ''}. ` +
     (t !== 'robot' ? `Wearing: ${eq.armatura.join(', ')}. ` : '') + (arma && t !== 'robot' ? `Holding: ${arma}. ` : '') +
-    (S.segni.trim() ? `Distinctive marks: ${pulisci(S.segni)}. ` : '') + 'Full body, 2:3 portrait, no text, no logos.'
+    (S.segni.trim() ? `Distinctive marks: ${pulisci(S.segni)}. ` : '')
+  return `Full-body character illustration of ${chi.trim()}\n\n` +
+    'Natural heroic pose, believable anatomy, realistic proportions, expressive posture and distinctive facial features. Entire character visible from head to toe, centered composition, strong and readable silhouette.\n\n' +
+    '1950s American pulp adventure illustration, traditional gouache painting, mid-century American editorial illustration aesthetic. Painterly realism with bold, loose, visible brushstrokes, opaque pigments, dry-brush textures and rough, expressive paint application. Strong sculptural forms, simplified details and beautifully painted fabric folds.\n\n' +
+    'Warm, slightly desaturated vintage color palette, rich earthy browns, ochre, muted blues and golden cream highlights. Natural directional lighting, deep warm shadows and strong tonal contrast. Organic, imperfect edges, selective detailing and broad areas of color.\n\n' +
+    'Authentic hand-painted illustration rather than modern digital art. Pure white background, isolated character, no scenery, no ground, no cast shadows, no text, no borders. Vertical 2:3 aspect ratio.\n\n' +
+    'No photorealism, 3D rendering, smooth digital painting, cartoon proportions, comic book outlines, cel shading, glossy surfaces or excessive detailing.'
 }
 
 function personaggio() {
